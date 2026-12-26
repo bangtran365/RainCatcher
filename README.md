@@ -2,7 +2,7 @@
 
 **Operating-point calibration and dual-head composite decoding for radar precipitation nowcasting**
 
-[The idea](#the-idea) · [Method](#method) · [Results](#results) · [Code](#code) · [Reproducing the paper](#reproducing-the-paper) · [Limitations](#limitations) · [Citation](#citation)
+[The idea](#the-idea) · [Method](#method) · [Results](#results) · [Code](#code) · [Reproducing the paper](#reproducing-the-paper) · [Limitations](#limitations) · [License](#license) · [Citation](#citation)
 
 <p align="center">
   <img src="assets/overview.png" width="88%" alt="Four recent radar frames enter one network with an intensity head and a probability head; after calibration, the two outputs are combined into one forecast field for 10 to 120 minutes ahead.">
@@ -39,6 +39,10 @@ choice:
 
 > **Status.** The paper is in preparation. The numbers on this page are those of the manuscript of 24 December 2026,
 > with its corrections of 25 December, and may still change.
+>
+> **Copyright.** © 2026 Bang Tran and the co-authors of the RainCatcher paper. All rights reserved. The repository is
+> public so that the manuscript can be examined; see [License](#license) for what is permitted and
+> [Citation](#citation) for how to refer to it.
 
 ## The idea
 
@@ -749,6 +753,22 @@ The paper reports what the method does not repair and where its evidence is thin
   cover the sampling of test days and not the training seed, and all baselines except the U-Net on the two public
   datasets were trained once.
 
+## License
+
+© 2026 Bang Tran and the co-authors of the RainCatcher paper. All rights reserved.
+
+The paper is not published yet. This repository is public so that the manuscript and its results can be examined:
+
+- You may read everything here, and you may download the material and run the code to review the manuscript or to
+  check its results.
+- Distributing the material, or including the code, the text, the tables, the figures, or the animations in a
+  publication, a product, or a service, needs the written permission of the authors.
+- Whoever refers to the method, the code, the results, or the figures must cite this repository (see below).
+  Presenting them as one's own work is not permitted.
+
+The full terms are in [LICENSE](LICENSE). For permissions, ask the
+[owner of the repository](https://github.com/bangtran365).
+
 ## Citation
 
 The paper is in preparation. Until it is available, please cite this repository:
@@ -759,9 +779,12 @@ The paper is in preparation. Until it is available, please cite this repository:
             for Radar Precipitation Nowcasting},
   author = {Tran, Bang and others},
   year   = {2026},
+  howpublished = {\url{https://github.com/bangtran365/RainCatcher}},
   note   = {Manuscript in preparation}
 }
 ```
+
+The same entry is in [`CITATION.cff`](CITATION.cff), which GitHub offers under "Cite this repository".
 
 ## Acknowledgments
 

@@ -1,0 +1,37 @@
+RainCatcher
+
+Copyright (c) 2026 Bang Tran and the co-authors of the RainCatcher paper. All rights reserved.
+
+This repository accompanies the manuscript "RainCatcher: Operating-Point Calibration and Dual-Head
+Composite Decoding for Radar Precipitation Nowcasting", which is not published yet. The repository is
+public so that the manuscript and its results can be examined. This notice covers everything in the
+repository: code, documentation, tables, figures, and animations.
+
+Permitted without asking
+
+  1. Reading the material.
+  2. Downloading the material and running the code, changed or unchanged, on your own computers in
+     order to review the manuscript or to check its results.
+
+Not permitted without the written permission of the copyright holders
+
+  1. Distributing the material or parts of it, changed or unchanged. (GitHub's terms of service allow
+     forks on GitHub; a fork must keep this notice.)
+  2. Including the code, the text, the tables, the figures, or the animations, or parts of them, in a
+     publication, a product, or a service.
+  3. Removing or changing this notice or the names of the copyright holders.
+
+Attribution
+
+  Whoever refers to the method, the code, the results, or the figures must cite this repository
+  until the paper is published, and the paper afterwards (see CITATION.cff and the README). Presenting
+  them as one's own work is not permitted.
+
+Permissions
+
+  Ask the owner of the repository: https://github.com/bangtran365
+
+THE MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+FROM, OUT OF, OR IN CONNECTION WITH THE MATERIAL OR ITS USE.

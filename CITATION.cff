@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: >-
+  If you refer to the method, the code, the results, or the figures of this repository, please cite
+  it as below. The paper is not published yet; this entry will point to it once it is.
+title: "RainCatcher: Operating-Point Calibration and Dual-Head Composite Decoding for Radar Precipitation Nowcasting"
+type: software
+authors:
+  - family-names: Tran
+    given-names: Bang
+  - name: "Co-authors of the RainCatcher paper"
+repository-code: "https://github.com/bangtran365/RainCatcher"
+url: "https://github.com/bangtran365/RainCatcher"
+date-released: "2026-12-26"
+license-url: "https://github.com/bangtran365/RainCatcher/blob/main/LICENSE"
