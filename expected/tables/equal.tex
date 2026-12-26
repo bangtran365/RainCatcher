@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering
+\caption{Equal-Treatment Experiment: CSI at $+$60 min of Six Backbones Under the Plain Recipe (Raw Regression Output) and Under the Full RainCatcher Recipe and Decoding}
+\label{tab:equal}
+\scriptsize\setlength{\tabcolsep}{2.9pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lccccccccccccccccccc@{}}
+\toprule
+ &  & \multicolumn{6}{c}{Nha Be} & \multicolumn{6}{c}{SEVIR} & \multicolumn{6}{c}{TAASRAD19} \\
+\cmidrule(lr){3-8} \cmidrule(lr){9-14} \cmidrule(lr){15-20}
+ &  & \multicolumn{2}{c}{$\geq$20 dBZ} & \multicolumn{2}{c}{$\geq$30 dBZ} & \multicolumn{2}{c}{$\geq$40 dBZ} & \multicolumn{2}{c}{VIL$\geq$16} & \multicolumn{2}{c}{VIL$\geq$74} & \multicolumn{2}{c}{VIL$\geq$133} & \multicolumn{2}{c}{$\geq$20 dBZ} & \multicolumn{2}{c}{$\geq$30 dBZ} & \multicolumn{2}{c}{$\geq$40 dBZ} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10} \cmidrule(lr){11-12} \cmidrule(lr){13-14} \cmidrule(lr){15-16} \cmidrule(lr){17-18} \cmidrule(lr){19-20}
+Backbone & Param. (M) & plain & full & plain & full & plain & full & plain & full & plain & full & plain & full & plain & full & plain & full & plain & full \\
+\midrule
+U-Net & 19.6 & 0.488 & \textbf{0.518} & 0.259 & \textbf{0.348} & 0.001 & \textbf{0.150} & 0.649 & \textbf{0.670} & 0.537 & \textbf{0.559} & 0.210 & \textbf{0.300} & 0.334 & 0.380 & 0.065 & 0.198 & 0.000 & \textbf{0.090} \\
+SimVP & 14.4 & 0.488 & 0.515 & 0.275 & 0.344 & 0.018 & 0.149$^{\circ}$ & 0.647 & 0.669$^{\circ}$ & 0.541 & 0.558$^{\circ}$ & 0.222 & 0.298$^{\circ}$ & 0.344 & 0.377 & 0.052 & 0.190 & 0.000 & 0.086$^{\circ}$ \\
+SmaAt-UNet & 7.3 & 0.480 & 0.514 & 0.259 & 0.344 & 0.000 & 0.146 & 0.649 & 0.667 & 0.513 & 0.555 & 0.127 & 0.292 & 0.340 & \textbf{0.381}$^{\circ}$ & 0.149 & \textbf{0.199}$^{\circ}$ & 0.040 & 0.088$^{\circ}$ \\
+RainNet & 31.4 & 0.488 & 0.507 & 0.274 & 0.335 & 0.006 & 0.139 & 0.639 & 0.662 & 0.532 & 0.549 & 0.194 & 0.288 & 0.326 & 0.371 & 0.057 & 0.184 & 0.000 & 0.078 \\
+ConvLSTM & 1.7 & 0.486 & 0.504 & 0.261 & 0.331 & 0.004 & 0.137 & 0.638 & 0.658 & 0.528 & 0.543 & 0.203 & 0.284 & 0.327 & 0.369 & 0.057 & 0.182 & 0.000 & 0.064 \\
+exPreCast & 32.0 & 0.473 & 0.498 & 0.232 & 0.326 & 0.001 & 0.131 & 0.619 & 0.664 & 0.521 & 0.550 & 0.193 & 0.289 & 0.291 & 0.356 & 0.037 & 0.175 & 0.000 & 0.075 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{0.98\textwidth}{\scriptsize Bold: best backbone under the full recipe. $^{\circ}$Paired difference to the U-Net backbone under the full recipe not significant; unmarked full-recipe entries of the other backbones are significantly lower (95\% day-block bootstrap).}
+\end{table*}

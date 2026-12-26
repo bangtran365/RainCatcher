@@ -1,0 +1,28 @@
+\begin{table}[!t]
+\centering
+\caption{Probabilistic Verification at $+$60 min: Exceedance Head of RainCatcher (Mean of Eight Dihedral Passes) Against the Member Fraction of a 20-Member STEPS Ensemble}
+\label{tab:prob}
+\scriptsize\setlength{\tabcolsep}{2.3pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{BSS} & \multicolumn{2}{c}{Reliability$^{a}$} & \multicolumn{2}{c}{ROC area} & \multicolumn{2}{c}{Best CSI$^{b}$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Event & Proposed & STEPS & Proposed & STEPS & Proposed & STEPS & Proposed & STEPS \\
+\midrule
+\multicolumn{9}{l}{\textit{Nha Be}} \\
+\;$\geq$20 dBZ & \textbf{0.50} & 0.35 & 0.5 & 2 & \textbf{0.952} & 0.897 & \textbf{0.518} & 0.408 \\
+\;$\geq$30 dBZ & \textbf{0.33} & 0.15 & 0.3 & 8 & \textbf{0.950} & 0.840 & \textbf{0.350} & 0.223 \\
+\;$\geq$40 dBZ & \textbf{0.11} & $-$0.03 & 0.2 & 44 & \textbf{0.942} & 0.672 & \textbf{0.153} & 0.050 \\
+\multicolumn{9}{l}{\textit{SEVIR}} \\
+\;VIL$\geq$16 & \textbf{0.64} & 0.49 & 0.2 & 17 & \textbf{0.951} & 0.892 & \textbf{0.670} & 0.575 \\
+\;VIL$\geq$74 & \textbf{0.55} & 0.42 & 0.2 & 6 & \textbf{0.954} & 0.888 & \textbf{0.559} & 0.463 \\
+\;VIL$\geq$133 & \textbf{0.27} & 0.14 & 0.2 & 12 & \textbf{0.949} & 0.834 & \textbf{0.300} & 0.212 \\
+\;VIL$\geq$181 & \textbf{0.12} & $-$0.02 & 0.4 & 44 & \textbf{0.942} & 0.701 & \textbf{0.161} & 0.068 \\
+\multicolumn{9}{l}{\textit{TAASRAD19}} \\
+\;$\geq$20 dBZ & \textbf{0.38} & 0.24 & 0.1 & 8 & \textbf{0.972} & 0.877 & \textbf{0.381} & 0.283 \\
+\;$\geq$30 dBZ & \textbf{0.16} & 0.02 & 0.5 & 33 & \textbf{0.970} & 0.770 & \textbf{0.199} & 0.110 \\
+\;$\geq$40 dBZ & \textbf{0.05} & $-$0.03 & 4.2 & 39 & \textbf{0.960} & 0.623 & \textbf{0.092} & 0.029 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize BSS: Brier skill score against the sample climatology. $^{a}$Reliability term of the Brier score relative to its uncertainty term, in units of $10^{-3}$ (20 probability bins for RainCatcher, the 21 member counts for STEPS); it is the gain in BSS that a recalibration of these bins (member counts) would bring. $^{b}$Highest CSI over all thresholds of the probability (steps of 0.001 for RainCatcher, 1 to 20 members for STEPS), chosen on the test set itself and therefore an upper bound for either system. Every Brier-score difference is significant (95\% paired day-block bootstrap).}
+\end{table}

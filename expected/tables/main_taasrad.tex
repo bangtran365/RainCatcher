@@ -1,0 +1,35 @@
+\begin{table}[!t]
+\centering
+\caption{Results on TAASRAD19, Test Year 2019 (2135 Windows on 212 Days). Subscripts Are Event Thresholds in dBZ; Bias Is the Frequency Bias; MAE Is in dBZ}
+\label{tab:main_taasrad}
+\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CSI$_{20}$} & \multicolumn{1}{c}{CSI$_{30}$} & \multicolumn{2}{c}{CSI$_{40}$} & \multicolumn{1}{c}{Bias$_{30}$} & \multicolumn{1}{c}{MAE} \\
+\cmidrule(lr){2-4} \cmidrule(lr){6-7}
+Lead time (min) & 30 & 60 & 120 & 60 & 30 & 60 & 60 & 60 \\
+\midrule
+\multicolumn{9}{l}{\textit{Extrapolation and stochastic methods}} \\
+Persistence & 0.305 & 0.202 & 0.129 & 0.074 & 0.056 & 0.022 & 0.99 & 1.24 \\
+Extrapolation (LK) & 0.359 & 0.232 & 0.116 & 0.075 & 0.070 & 0.015 & 0.89 & 1.19 \\
+S-PROG & 0.399 & 0.272 & 0.138 & 0.087 & 0.078 & 0.017 & 1.32 & 1.09 \\
+ANVIL & 0.340 & 0.231 & 0.125 & 0.096 & 0.089 & 0.023 & 1.25 & 1.25 \\
+LINDA & 0.398 & 0.291 & 0.171 & 0.121 & \underline{0.114} & 0.035 & 1.24 & 1.33 \\
+STEPS, ens. mean & 0.401 & 0.273 & 0.121 & 0.092 & 0.061 & 0.004 & 0.64 & 1.16 \\
+\multicolumn{9}{l}{\textit{Network baselines (plain recipe unless marked native)}} \\
+ConvLSTM & 0.435 & 0.327 & 0.198 & 0.057 & 0.000 & 0.000 & 0.13 & 0.89 \\
+PredRNN & 0.445 & 0.325 & 0.197 & 0.065 & 0.014 & 0.000 & 0.12 & 0.84$^{\dagger}$ \\
+SimVP & \underline{0.461} & \underline{0.344} & 0.196 & 0.052 & 0.018 & 0.000 & 0.10 & 0.85$^{\circ}$ \\
+RainNet & 0.441 & 0.326 & 0.185 & 0.057 & 0.006 & 0.000 & 0.12 & 0.88 \\
+SmaAt-UNet & 0.444 & 0.340 & \underline{0.229} & \underline{0.149} & 0.060 & \underline{0.040} & 0.78 & 1.09 \\
+exPreCast & 0.373 & 0.291 & 0.129 & 0.037 & 0.000 & 0.000 & 0.09 & 0.93 \\
+exPreCast, native & 0.431 & 0.328 & 0.204 & 0.118 & 0.056 & 0.013 & 0.70 & 0.92 \\
+U-Net & 0.448 & 0.334 & 0.195 & 0.065 & 0.013 & 0.000 & 0.13 & \underline{\textbf{0.82}}$^{\dagger}$ \\
+\multicolumn{9}{l}{\textit{Proposed}} \\
+RainCatcher, unit bias & \textbf{0.482} & \textbf{0.380} & 0.273 & \textbf{0.198} & \textbf{0.158} & \textbf{0.091} & 1.16 & 0.85 \\
+RainCatcher, CSI-opt. & \textbf{0.482} & \textbf{0.380} & \textbf{0.275} & \textbf{0.198} & \textbf{0.158} & 0.090 & 1.50 & 0.86 \\
+\quad $\pm$ (95\% CI) & 0.021 & 0.024 & 0.027 & 0.022 & 0.025 & 0.015 &  & 0.10 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Bold: best; underlined: best baseline. $^{\circ}$Paired difference to RainCatcher (CSI-optimal) not significant (95\% day-block bootstrap interval contains zero); all other differences are significant. $^{\dagger}$MAE significantly lower than that of RainCatcher (CSI-optimal). $\pm$: half-width of the 95\% day-block bootstrap interval of the row above.}
+\end{table}

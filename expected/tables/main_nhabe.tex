@@ -1,0 +1,35 @@
+\begin{table}[!t]
+\centering
+\caption{Results on Nha Be, Test Year 2023 (2320 Windows on 213 Days). Subscripts Are Event Thresholds in dBZ; Bias Is the Frequency Bias; MAE Is in dBZ}
+\label{tab:main_nhabe}
+\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CSI$_{20}$} & \multicolumn{1}{c}{CSI$_{30}$} & \multicolumn{2}{c}{CSI$_{40}$} & \multicolumn{1}{c}{Bias$_{30}$} & \multicolumn{1}{c}{MAE} \\
+\cmidrule(lr){2-4} \cmidrule(lr){6-7}
+Lead time (min) & 30 & 60 & 120 & 60 & 30 & 60 & 60 & 60 \\
+\midrule
+\multicolumn{9}{l}{\textit{Extrapolation and stochastic methods}} \\
+Persistence & 0.428 & 0.302 & 0.192 & 0.149 & 0.077 & 0.028 & 0.98 & 4.22 \\
+Extrapolation (LK) & 0.505 & 0.363 & 0.223 & 0.188 & 0.137 & 0.041 & 0.91 & 3.65 \\
+S-PROG & 0.558 & 0.417 & 0.262 & 0.222 & 0.146 & 0.040 & 0.98 & 3.28 \\
+ANVIL & 0.495 & 0.355 & 0.225 & 0.208 & 0.166 & 0.055 & 1.03 & 3.70 \\
+LINDA & 0.504 & 0.391 & 0.279 & 0.249 & \underline{0.198} & \underline{0.068} & 1.41 & 4.32 \\
+STEPS, ens. mean & 0.528 & 0.389 & 0.250 & 0.211 & 0.108 & 0.014 & 1.16 & 4.47 \\
+\multicolumn{9}{l}{\textit{Network baselines (plain recipe unless marked native)}} \\
+ConvLSTM & 0.588 & 0.486 & \underline{0.384} & 0.261 & 0.097 & 0.004 & 0.60 & 2.95 \\
+PredRNN & \underline{0.591} & 0.487 & 0.383 & 0.251 & 0.091 & 0.005 & 0.55 & \underline{2.83} \\
+SimVP & \underline{0.591} & \underline{0.488} & \underline{0.384} & \underline{0.275} & 0.113 & 0.018 & 0.67 & 2.92 \\
+RainNet & 0.589 & \underline{0.488} & 0.383 & 0.274 & 0.119 & 0.006 & 0.66 & 2.96 \\
+SmaAt-UNet & 0.585 & 0.480 & 0.376 & 0.259 & 0.016 & 0.000 & 0.62 & 3.30 \\
+exPreCast & 0.572 & 0.473 & 0.370 & 0.232 & 0.024 & 0.001 & 0.53 & 2.94 \\
+exPreCast, native & 0.579 & 0.468 & 0.354 & 0.226 & 0.093 & 0.003 & 0.51 & \underline{2.83} \\
+U-Net & 0.589 & \underline{0.488} & 0.380 & 0.259 & 0.055 & 0.001 & 0.59 & 2.85 \\
+\multicolumn{9}{l}{\textit{Proposed}} \\
+RainCatcher, unit bias & 0.614 & 0.516 & 0.408 & 0.343 & 0.253 & 0.145 & 0.99 & \textbf{2.65} \\
+RainCatcher, CSI-opt. & \textbf{0.615} & \textbf{0.518} & \textbf{0.412} & \textbf{0.348} & \textbf{0.259} & \textbf{0.150} & 1.10 & 2.67 \\
+\quad $\pm$ (95\% CI) & 0.013 & 0.016 & 0.019 & 0.016 & 0.006 & 0.007 &  & 0.22 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Bold: best; underlined: best baseline. All paired differences between the baselines and RainCatcher (CSI-optimal) are significant (95\% day-block bootstrap). $\pm$: half-width of the 95\% day-block bootstrap interval of the row above.}
+\end{table}

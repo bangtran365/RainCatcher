@@ -1,0 +1,31 @@
+\begin{table*}[!t]
+\centering
+\caption{Network Baselines at a Common Operating Point at the Other Lead Times of the Main Tables: Every Baseline After Quantile Mapping on the Validation Set, Compared With RainCatcher}
+\label{tab:common_other}
+\scriptsize\setlength{\tabcolsep}{2.9pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccccccccccccccc@{}}
+\toprule
+ & \multicolumn{6}{c}{Nha Be (thresholds in dBZ)} & \multicolumn{6}{c}{SEVIR (thresholds in VIL units)} & \multicolumn{6}{c}{TAASRAD19 (thresholds in dBZ)} \\
+\cmidrule(lr){2-7} \cmidrule(lr){8-13} \cmidrule(lr){14-19}
+ & \multicolumn{3}{c}{CSI} & \multicolumn{3}{c}{Bias} & \multicolumn{3}{c}{CSI} & \multicolumn{3}{c}{Bias} & \multicolumn{3}{c}{CSI} & \multicolumn{3}{c}{Bias} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13} \cmidrule(lr){14-16} \cmidrule(lr){17-19}
+Threshold & $\geq$20 & $\geq$20 & $\geq$40 & $\geq$20 & $\geq$20 & $\geq$40 & $\geq$16 & $\geq$16 & $\geq$133 & $\geq$16 & $\geq$16 & $\geq$133 & $\geq$20 & $\geq$20 & $\geq$40 & $\geq$20 & $\geq$20 & $\geq$40 \\
+Lead time (min) & 30 & 120 & 30 & 30 & 120 & 30 & 30 & 120 & 30 & 30 & 120 & 30 & 30 & 120 & 30 & 30 & 120 & 30 \\
+\midrule
+\multicolumn{19}{l}{\textit{Network baselines after quantile mapping}} \\
+\;ConvLSTM & 0.581 & 0.381 & 0.212 & 0.98 & 1.00 & 0.97 & 0.725 & 0.521 & 0.374 & 0.98 & 0.95 & 0.97 & 0.444 & 0.244 & 0.101 & 0.98 & 1.06 & 1.07 \\
+\;PredRNN & \underline{0.587} & \underline{0.385} & 0.214 & 0.99 & 0.99 & 0.96 & 0.733 & \underline{0.534} & 0.378 & 0.99 & 0.95 & 0.98 & 0.463 & 0.265$^{b}$ & 0.126 & 0.97 & 1.00 & 1.16 \\
+\;SimVP & 0.584 & 0.381 & \underline{0.224} & 0.99 & 1.03 & 0.95 & 0.736 & 0.528 & \underline{0.390} & 0.98 & 0.96 & 1.00 & 0.463 & \underline{0.270}$^{\circ\dagger}$ & 0.123 & 0.98 & 1.02 & 1.19 \\
+\;RainNet & 0.583 & 0.377 & 0.207 & 0.99 & 0.97 & 0.94 & 0.724 & 0.499 & 0.375 & 0.98 & 0.95 & 0.99 & 0.456 & 0.255 & 0.121 & 0.97 & 1.01 & 1.26 \\
+\;SmaAt-UNet & 0.582 & 0.370 & 0.168 & 1.00 & 0.96 & 0.85 & 0.734 & 0.519 & 0.382 & 0.98 & 0.97 & 0.98 & 0.443 & 0.238 & 0.111 & 0.98 & 0.96 & 1.13 \\
+\;exPreCast & 0.569 & 0.370 & 0.152 & 0.99 & 0.96 & 0.78 & 0.700 & 0.519 & 0.347 & 0.98 & 0.95 & 1.00 & 0.398 & 0.209 & 0.067 & 0.97 & 1.01 & 1.08 \\
+\;exPreCast, native & 0.581 & 0.365 & 0.175 & 0.99 & 0.95 & 0.88 & 0.727 & 0.530 & 0.350 & 0.99 & 0.96 & 0.97 & 0.432 & 0.233 & 0.082 & 0.95 & 0.98 & 0.92 \\
+\;U-Net & 0.586 & 0.380 & 0.205 & 1.00 & 1.02 & 0.97 & \underline{0.738} & 0.512 & \underline{0.390} & 0.98 & 0.95 & 1.00 & \underline{0.468} & 0.268$^{b}$ & \underline{0.127} & 0.95 & 0.97 & 1.19 \\
+\multicolumn{19}{l}{\textit{Proposed network (full recipe)}} \\
+\;Regression head + QM$^{a}$ & 0.608 & 0.405 & 0.244 & 0.99 & 0.97 & 0.92 & 0.746 & 0.528 & \textbf{0.405}$^{\uparrow}$ & 0.99 & 0.96 & 1.00 & \textbf{0.482}$^{\circ}$ & 0.273$^{\circ}$ & 0.143 & 0.99 & 1.06 & 1.18 \\
+\;RainCatcher, unit bias & 0.614 & 0.408 & 0.253 & 1.01 & 0.99 & 0.99 & \textbf{0.758} & 0.541 & 0.403 & 0.99 & 0.98 & 1.04 & \textbf{0.482} & 0.273 & \textbf{0.158} & 1.00 & 1.05 & 1.30 \\
+\;RainCatcher, CSI-opt. & \textbf{0.615} & \textbf{0.412} & \textbf{0.259} & 1.04 & 1.20 & 1.27 & \textbf{0.758} & \textbf{0.545} & \textbf{0.405} & 0.99 & 1.06 & 1.14 & \textbf{0.482} & \textbf{0.275} & \textbf{0.158} & 1.10 & 1.24 & 1.55 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{0.98\textwidth}{\scriptsize The three CSI columns of Tables~\ref{M-tab:main_nhabe}--\ref{M-tab:main_taasrad} that Table~\ref{M-tab:common} does not show: the light event at 30 and 120~min and the heavy event at 30~min. Each baseline output is quantile-mapped as in Table~\ref{M-tab:common}. Bold: best; underlined: best baseline. QM: quantile mapping. Bias: frequency bias. $^{a}$Regression head of the RainCatcher network with test-time augmentation after the same quantile mapping; its unmarked CSI entries are significantly lower than those of RainCatcher (unit bias). $^{\circ}$Paired difference to RainCatcher (unit bias) not significant. $^{\dagger}$Paired difference to RainCatcher (CSI-optimal) not significant. $^{\uparrow}$Significantly better than RainCatcher (unit bias). $^{b}$Significantly lower than RainCatcher (unit bias) by the 95\% interval but not after the Holm correction. All other CSI entries of the baselines are significantly lower than those of both RainCatcher variants in a paired day-block bootstrap (95\%). With the 72 comparisons of Table~\ref{M-tab:common}, which are significant for both variants, this gives 143 of 144 significant comparisons for the unit-bias variant and 143 for the CSI-optimal variant (141 and 143 after the Holm correction).}
+\end{table*}

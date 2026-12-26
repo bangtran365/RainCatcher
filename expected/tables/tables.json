@@ -1,0 +1,3300 @@
+{
+ "data": {
+  "caption": "Datasets and Evaluation Protocol. Every Window Has Four Input Frames and Twelve Target Frames at 10-min Steps",
+  "header": [
+   [
+    "",
+    "Nha Be",
+    "SEVIR",
+    "TAASRAD19"
+   ]
+  ],
+  "body": [
+   [
+    "Region",
+    "Southern Vietnam",
+    "Contiguous U.S.",
+    "Italian Alps"
+   ],
+   [
+    "Product",
+    "single radar, dBZ",
+    "mosaic, VIL",
+    "single radar, dBZ"
+   ],
+   [
+    "Grid; pixel size",
+    "$330^2$; 0.9 km",
+    "$384^2$; 1 km",
+    "$240^2$; 1 km"
+   ],
+   [
+    "Scored pixels",
+    "73\\%",
+    "100\\%$^{d}$",
+    "77\\%"
+   ],
+   [
+    "Training years",
+    "2020--2021$^{a}$",
+    "2017$^{a}$",
+    "2010--2017$^{a}$"
+   ],
+   [
+    "Validation year$^{b}$",
+    "2022",
+    "2018",
+    "2018"
+   ],
+   [
+    "Test year",
+    "2023",
+    "2019",
+    "2019"
+   ],
+   [
+    "Training windows$^{a}$",
+    "15\\,478 / 21\\,182",
+    "12\\,382 / 30\\,932",
+    "21\\,382 / 24\\,876"
+   ],
+   [
+    "Validation windows (days)",
+    "1625 (37)",
+    "1802 (63)",
+    "1694 (43)"
+   ],
+   [
+    "Test windows (days)",
+    "2320 (213)",
+    "4106 (285)",
+    "2135 (212)"
+   ],
+   [
+    "Event thresholds $\\tau_k$",
+    "20, 30, 40 dBZ",
+    "VIL 16, 74, 133, 181",
+    "20, 30, 40 dBZ"
+   ],
+   [
+    "Base rates$^{c}$ (\\%)",
+    "11 / 4.2 / 0.94",
+    "22 / 10 / 2.2 / 0.37",
+    "1.9 / 0.32 / 0.049"
+   ],
+   [
+    "Floor before scoring",
+    "$<$10 dBZ $\\to$ 0",
+    "none",
+    "$<$10 dBZ $\\to$ 0"
+   ]
+  ],
+  "notes": "$^{a}$Plain recipe / full recipe, which additionally trains on the days of the validation year that are outside the validation set. $^{b}$Every fifth of the days of this year that have data forms the validation set, used for model selection and calibration. $^{c}$Fraction of scored pixels at or above each threshold at $+$60 min in the test year. $^{d}$No static mask; pixels that the files mark as missing (2.6\\% of the target pixels of the test year) are not scored.",
+  "wide": false,
+  "ncol": 4,
+  "colspec": "@{}lccc@{}"
+ },
+ "methods": {
+  "caption": "Compared Methods, Trainable Parameters, and Inference Time per Window (All Twelve Lead Times) on Nha Be / SEVIR",
+  "header": [
+   [
+    "Method",
+    "Type",
+    "Param. (M)",
+    "Time"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Extrapolation and stochastic methods (pysteps, one CPU core)"
+   },
+   [
+    "Persistence",
+    "last frame held",
+    "--",
+    "--"
+   ],
+   [
+    "Extrapolation (LK) \\cite{lucas1981,pulkkinen2019pysteps}",
+    "optical flow",
+    "--",
+    "2 / 2\\,s"
+   ],
+   [
+    "S-PROG \\cite{seed2003}",
+    "cascade, AR(2)",
+    "--",
+    "3 / 5\\,s"
+   ],
+   [
+    "ANVIL \\cite{pulkkinen2020anvil}",
+    "VIL-type growth/decay",
+    "--",
+    "3 / 5\\,s"
+   ],
+   [
+    "LINDA \\cite{pulkkinen2021linda}",
+    "cell-based convolution",
+    "--",
+    "746 / 877\\,s"
+   ],
+   [
+    "STEPS \\cite{bowler2006steps}",
+    "20 stochastic members",
+    "--",
+    "69 / 134\\,s"
+   ],
+   {
+    "group": "Network baselines (plain recipe, GPU)"
+   },
+   [
+    "ConvLSTM \\cite{shi2015convlstm}",
+    "recurrent",
+    "1.7",
+    "14 / 19\\,ms"
+   ],
+   [
+    "PredRNN \\cite{wang2017predrnn}",
+    "recurrent",
+    "2.5",
+    "54 / 43\\,ms"
+   ],
+   [
+    "SimVP \\cite{gao2022simvp}",
+    "convolutional",
+    "14.4",
+    "20 / 26\\,ms"
+   ],
+   [
+    "RainNet \\cite{ayzel2020rainnet}",
+    "U-Net",
+    "31.4",
+    "7 / 9\\,ms"
+   ],
+   [
+    "SmaAt-UNet \\cite{trebing2021smaat}",
+    "attention U-Net",
+    "7.3",
+    "9 / 11\\,ms"
+   ],
+   [
+    "exPreCast \\cite{song2026exprecast}",
+    "transformer",
+    "32.0",
+    "13 / 16\\,ms"
+   ],
+   [
+    "U-Net \\cite{ronneberger2015unet}",
+    "U-Net (default backbone)",
+    "19.6",
+    "9 / 16\\,ms"
+   ],
+   {
+    "group": "Proposed (GPU)"
+   },
+   [
+    "RainCatcher, one pass",
+    "dual-head U-Net",
+    "19.6",
+    "12 / 16\\,ms"
+   ],
+   [
+    "RainCatcher, 8-pass TTA",
+    "+ calibration, composite",
+    "19.6",
+    "102 / 115\\,ms"
+   ]
+  ],
+  "notes": "Networks: one RTX 4090, batch of 16 windows, mixed precision (bfloat16). The pysteps methods: wall-clock time of one window on one CPU core. exPreCast has the same network under both of its training recipes.",
+  "wide": false,
+  "ncol": 4,
+  "colspec": "@{}llcc@{}"
+ },
+ "main_nhabe": {
+  "caption": "Results on Nha Be, Test Year 2023 (2320 Windows on 213 Days). Subscripts Are Event Thresholds in dBZ; Bias Is the Frequency Bias; MAE Is in dBZ",
+  "header": [
+   [
+    "",
+    [
+     "CSI$_{20}$",
+     3
+    ],
+    [
+     "CSI$_{30}$",
+     1
+    ],
+    [
+     "CSI$_{40}$",
+     2
+    ],
+    [
+     "Bias$_{30}$",
+     1
+    ],
+    [
+     "MAE",
+     1
+    ]
+   ],
+   [
+    "Lead time (min)",
+    "30",
+    "60",
+    "120",
+    "60",
+    "30",
+    "60",
+    "60",
+    "60"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Extrapolation and stochastic methods"
+   },
+   [
+    "Persistence",
+    "0.428",
+    "0.302",
+    "0.192",
+    "0.149",
+    "0.077",
+    "0.028",
+    "0.98",
+    "4.22"
+   ],
+   [
+    "Extrapolation (LK)",
+    "0.505",
+    "0.363",
+    "0.223",
+    "0.188",
+    "0.137",
+    "0.041",
+    "0.91",
+    "3.65"
+   ],
+   [
+    "S-PROG",
+    "0.558",
+    "0.417",
+    "0.262",
+    "0.222",
+    "0.146",
+    "0.040",
+    "0.98",
+    "3.28"
+   ],
+   [
+    "ANVIL",
+    "0.495",
+    "0.355",
+    "0.225",
+    "0.208",
+    "0.166",
+    "0.055",
+    "1.03",
+    "3.70"
+   ],
+   [
+    "LINDA",
+    "0.504",
+    "0.391",
+    "0.279",
+    "0.249",
+    "\\underline{0.198}",
+    "\\underline{0.068}",
+    "1.41",
+    "4.32"
+   ],
+   [
+    "STEPS, ens. mean",
+    "0.528",
+    "0.389",
+    "0.250",
+    "0.211",
+    "0.108",
+    "0.014",
+    "1.16",
+    "4.47"
+   ],
+   {
+    "group": "Network baselines (plain recipe unless marked native)"
+   },
+   [
+    "ConvLSTM",
+    "0.588",
+    "0.486",
+    "\\underline{0.384}",
+    "0.261",
+    "0.097",
+    "0.004",
+    "0.60",
+    "2.95"
+   ],
+   [
+    "PredRNN",
+    "\\underline{0.591}",
+    "0.487",
+    "0.383",
+    "0.251",
+    "0.091",
+    "0.005",
+    "0.55",
+    "\\underline{2.83}"
+   ],
+   [
+    "SimVP",
+    "\\underline{0.591}",
+    "\\underline{0.488}",
+    "\\underline{0.384}",
+    "\\underline{0.275}",
+    "0.113",
+    "0.018",
+    "0.67",
+    "2.92"
+   ],
+   [
+    "RainNet",
+    "0.589",
+    "\\underline{0.488}",
+    "0.383",
+    "0.274",
+    "0.119",
+    "0.006",
+    "0.66",
+    "2.96"
+   ],
+   [
+    "SmaAt-UNet",
+    "0.585",
+    "0.480",
+    "0.376",
+    "0.259",
+    "0.016",
+    "0.000",
+    "0.62",
+    "3.30"
+   ],
+   [
+    "exPreCast",
+    "0.572",
+    "0.473",
+    "0.370",
+    "0.232",
+    "0.024",
+    "0.001",
+    "0.53",
+    "2.94"
+   ],
+   [
+    "exPreCast, native",
+    "0.579",
+    "0.468",
+    "0.354",
+    "0.226",
+    "0.093",
+    "0.003",
+    "0.51",
+    "\\underline{2.83}"
+   ],
+   [
+    "U-Net",
+    "0.589",
+    "\\underline{0.488}",
+    "0.380",
+    "0.259",
+    "0.055",
+    "0.001",
+    "0.59",
+    "2.85"
+   ],
+   {
+    "group": "Proposed"
+   },
+   [
+    "RainCatcher, unit bias",
+    "0.614",
+    "0.516",
+    "0.408",
+    "0.343",
+    "0.253",
+    "0.145",
+    "0.99",
+    "\\textbf{2.65}"
+   ],
+   [
+    "RainCatcher, CSI-opt.",
+    "\\textbf{0.615}",
+    "\\textbf{0.518}",
+    "\\textbf{0.412}",
+    "\\textbf{0.348}",
+    "\\textbf{0.259}",
+    "\\textbf{0.150}",
+    "1.10",
+    "2.67"
+   ],
+   [
+    "\\quad $\\pm$ (95\\% CI)",
+    "0.013",
+    "0.016",
+    "0.019",
+    "0.016",
+    "0.006",
+    "0.007",
+    "",
+    "0.22"
+   ]
+  ],
+  "notes": "Bold: best; underlined: best baseline. All paired differences between the baselines and RainCatcher (CSI-optimal) are significant (95\\% day-block bootstrap). $\\pm$: half-width of the 95\\% day-block bootstrap interval of the row above.",
+  "wide": false,
+  "ncol": 9,
+  "colspec": "@{}lcccccccc@{}"
+ },
+ "main_sevir": {
+  "caption": "Results on SEVIR, Test Year 2019 (4106 Windows on 285 Days). Subscripts Are Event Thresholds in VIL Units; Bias Is the Frequency Bias; MAE Is in VIL Units",
+  "header": [
+   [
+    "",
+    [
+     "CSI$_{16}$",
+     3
+    ],
+    [
+     "CSI$_{74}$",
+     1
+    ],
+    [
+     "CSI$_{133}$",
+     2
+    ],
+    [
+     "Bias$_{74}$",
+     1
+    ],
+    [
+     "MAE",
+     1
+    ]
+   ],
+   [
+    "Lead time (min)",
+    "30",
+    "60",
+    "120",
+    "60",
+    "30",
+    "60",
+    "60",
+    "60"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Extrapolation and stochastic methods"
+   },
+   [
+    "Persistence",
+    "0.592",
+    "0.480",
+    "0.359",
+    "0.325",
+    "0.181",
+    "0.109",
+    "0.95",
+    "14.95"
+   ],
+   [
+    "Extrapolation (LK)",
+    "0.672",
+    "0.532",
+    "0.367",
+    "0.421",
+    "0.291",
+    "0.163",
+    "0.80",
+    "12.02"
+   ],
+   [
+    "S-PROG",
+    "0.698",
+    "0.562",
+    "0.392",
+    "0.460",
+    "0.319",
+    "0.188",
+    "0.81",
+    "11.63"
+   ],
+   [
+    "ANVIL",
+    "0.599",
+    "0.463",
+    "0.312",
+    "0.394",
+    "0.310",
+    "0.184",
+    "0.76",
+    "13.29"
+   ],
+   [
+    "LINDA",
+    "0.664",
+    "0.543",
+    "0.406",
+    "0.459",
+    "0.353",
+    "0.218",
+    "0.99",
+    "12.57"
+   ],
+   [
+    "STEPS, ens. mean",
+    "0.702",
+    "0.576",
+    "0.432",
+    "0.460",
+    "0.306",
+    "0.181",
+    "1.01",
+    "12.08"
+   ],
+   {
+    "group": "Network baselines (plain recipe unless marked native)"
+   },
+   [
+    "ConvLSTM",
+    "0.729",
+    "0.638",
+    "0.533",
+    "0.528",
+    "0.342",
+    "0.203",
+    "1.01",
+    "9.92"
+   ],
+   [
+    "PredRNN",
+    "0.734",
+    "0.646",
+    "\\underline{0.543}$^{\\circ}$",
+    "0.538",
+    "0.355",
+    "0.225",
+    "1.03",
+    "9.71"
+   ],
+   [
+    "SimVP",
+    "0.737",
+    "0.647",
+    "0.537",
+    "\\underline{0.541}",
+    "\\underline{0.359}",
+    "0.222",
+    "1.01",
+    "9.63"
+   ],
+   [
+    "RainNet",
+    "0.728",
+    "0.639",
+    "0.515",
+    "0.532",
+    "0.342",
+    "0.194",
+    "1.01",
+    "9.77"
+   ],
+   [
+    "SmaAt-UNet",
+    "0.737",
+    "\\underline{0.649}",
+    "0.528",
+    "0.513",
+    "0.256",
+    "0.127",
+    "0.84",
+    "\\underline{9.39}"
+   ],
+   [
+    "exPreCast",
+    "0.703",
+    "0.619",
+    "0.530",
+    "0.521",
+    "0.313",
+    "0.193",
+    "1.01",
+    "10.40"
+   ],
+   [
+    "exPreCast, native",
+    "0.723",
+    "0.639",
+    "0.529",
+    "0.528",
+    "0.348",
+    "\\underline{0.230}",
+    "0.96",
+    "9.91"
+   ],
+   [
+    "U-Net",
+    "\\underline{0.740}",
+    "\\underline{0.649}",
+    "0.525",
+    "0.537",
+    "0.350",
+    "0.210",
+    "0.97",
+    "9.48"
+   ],
+   {
+    "group": "Proposed"
+   },
+   [
+    "RainCatcher, unit bias",
+    "\\textbf{0.758}",
+    "0.669",
+    "0.541",
+    "0.557",
+    "0.403",
+    "0.295",
+    "0.99",
+    "\\textbf{9.20}"
+   ],
+   [
+    "RainCatcher, CSI-opt.",
+    "\\textbf{0.758}",
+    "\\textbf{0.670}",
+    "\\textbf{0.545}",
+    "\\textbf{0.559}",
+    "\\textbf{0.405}",
+    "\\textbf{0.300}",
+    "1.07",
+    "9.24"
+   ],
+   [
+    "\\quad $\\pm$ (95\\% CI)",
+    "0.009",
+    "0.012",
+    "0.014",
+    "0.013",
+    "0.012",
+    "0.013",
+    "",
+    "0.42"
+   ]
+  ],
+  "notes": "Bold: best; underlined: best baseline. $^{\\circ}$Paired difference to RainCatcher (CSI-optimal) not significant (95\\% day-block bootstrap interval contains zero); all other differences are significant. $\\pm$: half-width of the 95\\% day-block bootstrap interval of the row above.",
+  "wide": false,
+  "ncol": 9,
+  "colspec": "@{}lcccccccc@{}"
+ },
+ "main_taasrad": {
+  "caption": "Results on TAASRAD19, Test Year 2019 (2135 Windows on 212 Days). Subscripts Are Event Thresholds in dBZ; Bias Is the Frequency Bias; MAE Is in dBZ",
+  "header": [
+   [
+    "",
+    [
+     "CSI$_{20}$",
+     3
+    ],
+    [
+     "CSI$_{30}$",
+     1
+    ],
+    [
+     "CSI$_{40}$",
+     2
+    ],
+    [
+     "Bias$_{30}$",
+     1
+    ],
+    [
+     "MAE",
+     1
+    ]
+   ],
+   [
+    "Lead time (min)",
+    "30",
+    "60",
+    "120",
+    "60",
+    "30",
+    "60",
+    "60",
+    "60"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Extrapolation and stochastic methods"
+   },
+   [
+    "Persistence",
+    "0.305",
+    "0.202",
+    "0.129",
+    "0.074",
+    "0.056",
+    "0.022",
+    "0.99",
+    "1.24"
+   ],
+   [
+    "Extrapolation (LK)",
+    "0.359",
+    "0.232",
+    "0.116",
+    "0.075",
+    "0.070",
+    "0.015",
+    "0.89",
+    "1.19"
+   ],
+   [
+    "S-PROG",
+    "0.399",
+    "0.272",
+    "0.138",
+    "0.087",
+    "0.078",
+    "0.017",
+    "1.32",
+    "1.09"
+   ],
+   [
+    "ANVIL",
+    "0.340",
+    "0.231",
+    "0.125",
+    "0.096",
+    "0.089",
+    "0.023",
+    "1.25",
+    "1.25"
+   ],
+   [
+    "LINDA",
+    "0.398",
+    "0.291",
+    "0.171",
+    "0.121",
+    "\\underline{0.114}",
+    "0.035",
+    "1.24",
+    "1.33"
+   ],
+   [
+    "STEPS, ens. mean",
+    "0.401",
+    "0.273",
+    "0.121",
+    "0.092",
+    "0.061",
+    "0.004",
+    "0.64",
+    "1.16"
+   ],
+   {
+    "group": "Network baselines (plain recipe unless marked native)"
+   },
+   [
+    "ConvLSTM",
+    "0.435",
+    "0.327",
+    "0.198",
+    "0.057",
+    "0.000",
+    "0.000",
+    "0.13",
+    "0.89"
+   ],
+   [
+    "PredRNN",
+    "0.445",
+    "0.325",
+    "0.197",
+    "0.065",
+    "0.014",
+    "0.000",
+    "0.12",
+    "0.84$^{\\dagger}$"
+   ],
+   [
+    "SimVP",
+    "\\underline{0.461}",
+    "\\underline{0.344}",
+    "0.196",
+    "0.052",
+    "0.018",
+    "0.000",
+    "0.10",
+    "0.85$^{\\circ}$"
+   ],
+   [
+    "RainNet",
+    "0.441",
+    "0.326",
+    "0.185",
+    "0.057",
+    "0.006",
+    "0.000",
+    "0.12",
+    "0.88"
+   ],
+   [
+    "SmaAt-UNet",
+    "0.444",
+    "0.340",
+    "\\underline{0.229}",
+    "\\underline{0.149}",
+    "0.060",
+    "\\underline{0.040}",
+    "0.78",
+    "1.09"
+   ],
+   [
+    "exPreCast",
+    "0.373",
+    "0.291",
+    "0.129",
+    "0.037",
+    "0.000",
+    "0.000",
+    "0.09",
+    "0.93"
+   ],
+   [
+    "exPreCast, native",
+    "0.431",
+    "0.328",
+    "0.204",
+    "0.118",
+    "0.056",
+    "0.013",
+    "0.70",
+    "0.92"
+   ],
+   [
+    "U-Net",
+    "0.448",
+    "0.334",
+    "0.195",
+    "0.065",
+    "0.013",
+    "0.000",
+    "0.13",
+    "\\underline{\\textbf{0.82}}$^{\\dagger}$"
+   ],
+   {
+    "group": "Proposed"
+   },
+   [
+    "RainCatcher, unit bias",
+    "\\textbf{0.482}",
+    "\\textbf{0.380}",
+    "0.273",
+    "\\textbf{0.198}",
+    "\\textbf{0.158}",
+    "\\textbf{0.091}",
+    "1.16",
+    "0.85"
+   ],
+   [
+    "RainCatcher, CSI-opt.",
+    "\\textbf{0.482}",
+    "\\textbf{0.380}",
+    "\\textbf{0.275}",
+    "\\textbf{0.198}",
+    "\\textbf{0.158}",
+    "0.090",
+    "1.50",
+    "0.86"
+   ],
+   [
+    "\\quad $\\pm$ (95\\% CI)",
+    "0.021",
+    "0.024",
+    "0.027",
+    "0.022",
+    "0.025",
+    "0.015",
+    "",
+    "0.10"
+   ]
+  ],
+  "notes": "Bold: best; underlined: best baseline. $^{\\circ}$Paired difference to RainCatcher (CSI-optimal) not significant (95\\% day-block bootstrap interval contains zero); all other differences are significant. $^{\\dagger}$MAE significantly lower than that of RainCatcher (CSI-optimal). $\\pm$: half-width of the 95\\% day-block bootstrap interval of the row above.",
+  "wide": false,
+  "ncol": 9,
+  "colspec": "@{}lcccccccc@{}"
+ },
+ "common": {
+  "caption": "Network Baselines at a Common Operating Point ($+$60 min): Every Baseline After Quantile Mapping on the Validation Set, Compared With RainCatcher",
+  "header": [
+   [
+    "",
+    [
+     "Nha Be (thresholds in dBZ)",
+     6
+    ],
+    [
+     "SEVIR (thresholds in VIL units)",
+     6
+    ],
+    [
+     "TAASRAD19 (thresholds in dBZ)",
+     6
+    ]
+   ],
+   [
+    "",
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ]
+   ],
+   [
+    "Method",
+    "$\\geq$20",
+    "$\\geq$30",
+    "$\\geq$40",
+    "$\\geq$30",
+    "$\\geq$40",
+    "",
+    "$\\geq$16",
+    "$\\geq$74",
+    "$\\geq$133",
+    "$\\geq$74",
+    "$\\geq$133",
+    "",
+    "$\\geq$20",
+    "$\\geq$30",
+    "$\\geq$40",
+    "$\\geq$30",
+    "$\\geq$40",
+    ""
+   ]
+  ],
+  "body": [
+   {
+    "group": "Network baselines after quantile mapping"
+   },
+   [
+    "\\;ConvLSTM",
+    "0.479",
+    "0.309",
+    "0.100",
+    "0.97",
+    "1.01",
+    "2.87",
+    "0.632",
+    "0.525",
+    "0.271",
+    "0.97",
+    "1.02",
+    "9.92",
+    "0.346",
+    "0.156",
+    "0.033",
+    "1.19",
+    "1.17",
+    "0.93"
+   ],
+   [
+    "\\;PredRNN",
+    "0.484",
+    "0.314",
+    "0.104",
+    "0.99",
+    "1.01",
+    "\\underline{2.84}",
+    "0.642",
+    "0.536",
+    "0.278",
+    "0.99",
+    "1.05",
+    "9.70",
+    "0.362",
+    "0.173",
+    "0.058",
+    "1.14",
+    "1.06",
+    "0.88"
+   ],
+   [
+    "\\;SimVP",
+    "0.481",
+    "\\underline{0.315}",
+    "\\underline{0.111}",
+    "1.00",
+    "0.88",
+    "2.87",
+    "0.643",
+    "\\underline{0.540}",
+    "\\underline{0.282}",
+    "0.99",
+    "1.04",
+    "9.67",
+    "0.367",
+    "\\underline{0.178}",
+    "0.059",
+    "1.08",
+    "1.01",
+    "0.89"
+   ],
+   [
+    "\\;RainNet",
+    "0.481",
+    "0.306",
+    "0.090",
+    "0.93",
+    "0.78",
+    "2.85",
+    "0.630",
+    "0.529",
+    "0.270",
+    "0.98",
+    "1.01",
+    "9.88",
+    "0.354",
+    "0.162",
+    "0.051",
+    "1.18",
+    "1.28",
+    "0.90"
+   ],
+   [
+    "\\;SmaAt-UNet",
+    "0.476",
+    "0.295",
+    "0.057",
+    "0.94",
+    "0.76",
+    "2.91",
+    "0.643",
+    "0.532",
+    "0.272",
+    "0.96",
+    "0.99",
+    "9.70",
+    "0.331",
+    "0.158",
+    "\\underline{0.073}",
+    "1.13",
+    "1.24",
+    "0.94"
+   ],
+   [
+    "\\;exPreCast",
+    "0.470",
+    "0.292",
+    "0.075",
+    "0.92",
+    "0.71",
+    "2.91",
+    "0.617",
+    "0.519",
+    "0.259",
+    "0.99",
+    "1.06",
+    "10.36",
+    "0.327",
+    "0.137",
+    "0.034",
+    "1.14",
+    "1.07",
+    "0.96"
+   ],
+   [
+    "\\;exPreCast, native",
+    "0.474",
+    "0.289",
+    "0.077",
+    "0.94",
+    "0.86",
+    "2.90",
+    "0.642",
+    "0.530",
+    "0.259",
+    "0.99",
+    "1.03",
+    "10.03",
+    "0.330",
+    "0.128",
+    "0.028",
+    "1.04",
+    "0.90",
+    "0.93"
+   ],
+   [
+    "\\;U-Net",
+    "\\underline{0.487}",
+    "0.307",
+    "0.084",
+    "1.01",
+    "0.99",
+    "2.87",
+    "\\underline{0.644}",
+    "0.538",
+    "0.281",
+    "0.98",
+    "1.03",
+    "\\underline{9.61}",
+    "\\underline{0.371}",
+    "0.177",
+    "0.053",
+    "1.17",
+    "1.29",
+    "\\underline{0.87}"
+   ],
+   {
+    "group": "Proposed network (full recipe)"
+   },
+   [
+    "\\;Regression head + QM$^{a}$",
+    "0.509",
+    "0.343$^{\\circ}$",
+    "0.126",
+    "0.98",
+    "0.90",
+    "\\textbf{2.65}$^{\\circ}$",
+    "0.654",
+    "0.554",
+    "0.297$^{\\uparrow}$",
+    "0.99",
+    "1.03",
+    "9.26",
+    "0.378$^{\\circ}$",
+    "0.186",
+    "0.062",
+    "1.20",
+    "1.34",
+    "\\textbf{0.85}$^{\\circ}$"
+   ],
+   [
+    "\\;RainCatcher, unit bias",
+    "0.516",
+    "0.343",
+    "0.145",
+    "0.99",
+    "0.96",
+    "\\textbf{2.65}",
+    "0.669",
+    "0.557",
+    "0.295",
+    "0.99",
+    "1.04",
+    "\\textbf{9.20}",
+    "\\textbf{0.380}",
+    "\\textbf{0.198}",
+    "\\textbf{0.091}",
+    "1.16",
+    "1.38",
+    "\\textbf{0.85}"
+   ],
+   [
+    "\\;RainCatcher, CSI-opt.",
+    "\\textbf{0.518}",
+    "\\textbf{0.348}",
+    "\\textbf{0.150}",
+    "1.10",
+    "1.18",
+    "2.67",
+    "\\textbf{0.670}",
+    "\\textbf{0.559}",
+    "\\textbf{0.300}",
+    "1.07",
+    "1.22",
+    "9.24",
+    "\\textbf{0.380}",
+    "\\textbf{0.198}",
+    "0.090",
+    "1.50",
+    "2.62",
+    "0.86"
+   ]
+  ],
+  "notes": "Each baseline output is quantile-mapped, per lead time, on the same validation set and with the same procedure as the regression head of RainCatcher. Bold: best; underlined: best baseline. QM: quantile mapping. $^{a}$Regression head of the RainCatcher network with test-time augmentation after the same quantile mapping [row~(5) of Table~\\ref{tab:ladder}]; its unmarked CSI and MAE entries are significantly worse than those of RainCatcher (unit bias). $^{\\circ}$Paired difference to RainCatcher (unit bias) not significant. $^{\\uparrow}$Significantly better than RainCatcher (unit bias). All CSI and MAE entries of the baselines are significantly worse than those of RainCatcher (unit bias) in a paired day-block bootstrap (95\\%). Bias: frequency bias. MAE in dBZ (VIL units on SEVIR).",
+  "wide": true,
+  "ncol": 19,
+  "colspec": "@{}lcccccccccccccccccc@{}"
+ },
+ "common_other": {
+  "caption": "Network Baselines at a Common Operating Point at the Other Lead Times of the Main Tables: Every Baseline After Quantile Mapping on the Validation Set, Compared With RainCatcher",
+  "header": [
+   [
+    "",
+    [
+     "Nha Be (thresholds in dBZ)",
+     6
+    ],
+    [
+     "SEVIR (thresholds in VIL units)",
+     6
+    ],
+    [
+     "TAASRAD19 (thresholds in dBZ)",
+     6
+    ]
+   ],
+   [
+    "",
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     3
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     3
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     3
+    ]
+   ],
+   [
+    "Threshold",
+    "$\\geq$20",
+    "$\\geq$20",
+    "$\\geq$40",
+    "$\\geq$20",
+    "$\\geq$20",
+    "$\\geq$40",
+    "$\\geq$16",
+    "$\\geq$16",
+    "$\\geq$133",
+    "$\\geq$16",
+    "$\\geq$16",
+    "$\\geq$133",
+    "$\\geq$20",
+    "$\\geq$20",
+    "$\\geq$40",
+    "$\\geq$20",
+    "$\\geq$20",
+    "$\\geq$40"
+   ],
+   [
+    "Lead time (min)",
+    "30",
+    "120",
+    "30",
+    "30",
+    "120",
+    "30",
+    "30",
+    "120",
+    "30",
+    "30",
+    "120",
+    "30",
+    "30",
+    "120",
+    "30",
+    "30",
+    "120",
+    "30"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Network baselines after quantile mapping"
+   },
+   [
+    "\\;ConvLSTM",
+    "0.581",
+    "0.381",
+    "0.212",
+    "0.98",
+    "1.00",
+    "0.97",
+    "0.725",
+    "0.521",
+    "0.374",
+    "0.98",
+    "0.95",
+    "0.97",
+    "0.444",
+    "0.244",
+    "0.101",
+    "0.98",
+    "1.06",
+    "1.07"
+   ],
+   [
+    "\\;PredRNN",
+    "\\underline{0.587}",
+    "\\underline{0.385}",
+    "0.214",
+    "0.99",
+    "0.99",
+    "0.96",
+    "0.733",
+    "\\underline{0.534}",
+    "0.378",
+    "0.99",
+    "0.95",
+    "0.98",
+    "0.463",
+    "0.265$^{b}$",
+    "0.126",
+    "0.97",
+    "1.00",
+    "1.16"
+   ],
+   [
+    "\\;SimVP",
+    "0.584",
+    "0.381",
+    "\\underline{0.224}",
+    "0.99",
+    "1.03",
+    "0.95",
+    "0.736",
+    "0.528",
+    "\\underline{0.390}",
+    "0.98",
+    "0.96",
+    "1.00",
+    "0.463",
+    "\\underline{0.270}$^{\\circ\\dagger}$",
+    "0.123",
+    "0.98",
+    "1.02",
+    "1.19"
+   ],
+   [
+    "\\;RainNet",
+    "0.583",
+    "0.377",
+    "0.207",
+    "0.99",
+    "0.97",
+    "0.94",
+    "0.724",
+    "0.499",
+    "0.375",
+    "0.98",
+    "0.95",
+    "0.99",
+    "0.456",
+    "0.255",
+    "0.121",
+    "0.97",
+    "1.01",
+    "1.26"
+   ],
+   [
+    "\\;SmaAt-UNet",
+    "0.582",
+    "0.370",
+    "0.168",
+    "1.00",
+    "0.96",
+    "0.85",
+    "0.734",
+    "0.519",
+    "0.382",
+    "0.98",
+    "0.97",
+    "0.98",
+    "0.443",
+    "0.238",
+    "0.111",
+    "0.98",
+    "0.96",
+    "1.13"
+   ],
+   [
+    "\\;exPreCast",
+    "0.569",
+    "0.370",
+    "0.152",
+    "0.99",
+    "0.96",
+    "0.78",
+    "0.700",
+    "0.519",
+    "0.347",
+    "0.98",
+    "0.95",
+    "1.00",
+    "0.398",
+    "0.209",
+    "0.067",
+    "0.97",
+    "1.01",
+    "1.08"
+   ],
+   [
+    "\\;exPreCast, native",
+    "0.581",
+    "0.365",
+    "0.175",
+    "0.99",
+    "0.95",
+    "0.88",
+    "0.727",
+    "0.530",
+    "0.350",
+    "0.99",
+    "0.96",
+    "0.97",
+    "0.432",
+    "0.233",
+    "0.082",
+    "0.95",
+    "0.98",
+    "0.92"
+   ],
+   [
+    "\\;U-Net",
+    "0.586",
+    "0.380",
+    "0.205",
+    "1.00",
+    "1.02",
+    "0.97",
+    "\\underline{0.738}",
+    "0.512",
+    "\\underline{0.390}",
+    "0.98",
+    "0.95",
+    "1.00",
+    "\\underline{0.468}",
+    "0.268$^{b}$",
+    "\\underline{0.127}",
+    "0.95",
+    "0.97",
+    "1.19"
+   ],
+   {
+    "group": "Proposed network (full recipe)"
+   },
+   [
+    "\\;Regression head + QM$^{a}$",
+    "0.608",
+    "0.405",
+    "0.244",
+    "0.99",
+    "0.97",
+    "0.92",
+    "0.746",
+    "0.528",
+    "\\textbf{0.405}$^{\\uparrow}$",
+    "0.99",
+    "0.96",
+    "1.00",
+    "\\textbf{0.482}$^{\\circ}$",
+    "0.273$^{\\circ}$",
+    "0.143",
+    "0.99",
+    "1.06",
+    "1.18"
+   ],
+   [
+    "\\;RainCatcher, unit bias",
+    "0.614",
+    "0.408",
+    "0.253",
+    "1.01",
+    "0.99",
+    "0.99",
+    "\\textbf{0.758}",
+    "0.541",
+    "0.403",
+    "0.99",
+    "0.98",
+    "1.04",
+    "\\textbf{0.482}",
+    "0.273",
+    "\\textbf{0.158}",
+    "1.00",
+    "1.05",
+    "1.30"
+   ],
+   [
+    "\\;RainCatcher, CSI-opt.",
+    "\\textbf{0.615}",
+    "\\textbf{0.412}",
+    "\\textbf{0.259}",
+    "1.04",
+    "1.20",
+    "1.27",
+    "\\textbf{0.758}",
+    "\\textbf{0.545}",
+    "\\textbf{0.405}",
+    "0.99",
+    "1.06",
+    "1.14",
+    "\\textbf{0.482}",
+    "\\textbf{0.275}",
+    "\\textbf{0.158}",
+    "1.10",
+    "1.24",
+    "1.55"
+   ]
+  ],
+  "notes": "The three CSI columns of Tables~\\ref{M-tab:main_nhabe}--\\ref{M-tab:main_taasrad} that Table~\\ref{M-tab:common} does not show: the light event at 30 and 120~min and the heavy event at 30~min. Each baseline output is quantile-mapped as in Table~\\ref{M-tab:common}. Bold: best; underlined: best baseline. QM: quantile mapping. Bias: frequency bias. $^{a}$Regression head of the RainCatcher network with test-time augmentation after the same quantile mapping; its unmarked CSI entries are significantly lower than those of RainCatcher (unit bias). $^{\\circ}$Paired difference to RainCatcher (unit bias) not significant. $^{\\dagger}$Paired difference to RainCatcher (CSI-optimal) not significant. $^{\\uparrow}$Significantly better than RainCatcher (unit bias). $^{b}$Significantly lower than RainCatcher (unit bias) by the 95\\% interval but not after the Holm correction. All other CSI entries of the baselines are significantly lower than those of both RainCatcher variants in a paired day-block bootstrap (95\\%). With the 72 comparisons of Table~\\ref{M-tab:common}, which are significant for both variants, this gives 143 of 144 significant comparisons for the unit-bias variant and 143 for the CSI-optimal variant (141 and 143 after the Holm correction).",
+  "wide": true,
+  "ncol": 19,
+  "colspec": "@{}lcccccccccccccccccc@{}"
+ },
+ "equal": {
+  "caption": "Equal-Treatment Experiment: CSI at $+$60 min of Six Backbones Under the Plain Recipe (Raw Regression Output) and Under the Full RainCatcher Recipe and Decoding",
+  "header": [
+   [
+    "",
+    "",
+    [
+     "Nha Be",
+     6
+    ],
+    [
+     "SEVIR",
+     6
+    ],
+    [
+     "TAASRAD19",
+     6
+    ]
+   ],
+   [
+    "",
+    "",
+    [
+     "$\\geq$20 dBZ",
+     2
+    ],
+    [
+     "$\\geq$30 dBZ",
+     2
+    ],
+    [
+     "$\\geq$40 dBZ",
+     2
+    ],
+    [
+     "VIL$\\geq$16",
+     2
+    ],
+    [
+     "VIL$\\geq$74",
+     2
+    ],
+    [
+     "VIL$\\geq$133",
+     2
+    ],
+    [
+     "$\\geq$20 dBZ",
+     2
+    ],
+    [
+     "$\\geq$30 dBZ",
+     2
+    ],
+    [
+     "$\\geq$40 dBZ",
+     2
+    ]
+   ],
+   [
+    "Backbone",
+    "Param. (M)",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full",
+    "plain",
+    "full"
+   ]
+  ],
+  "body": [
+   [
+    "U-Net",
+    "19.6",
+    "0.488",
+    "\\textbf{0.518}",
+    "0.259",
+    "\\textbf{0.348}",
+    "0.001",
+    "\\textbf{0.150}",
+    "0.649",
+    "\\textbf{0.670}",
+    "0.537",
+    "\\textbf{0.559}",
+    "0.210",
+    "\\textbf{0.300}",
+    "0.334",
+    "0.380",
+    "0.065",
+    "0.198",
+    "0.000",
+    "\\textbf{0.090}"
+   ],
+   [
+    "SimVP",
+    "14.4",
+    "0.488",
+    "0.515",
+    "0.275",
+    "0.344",
+    "0.018",
+    "0.149$^{\\circ}$",
+    "0.647",
+    "0.669$^{\\circ}$",
+    "0.541",
+    "0.558$^{\\circ}$",
+    "0.222",
+    "0.298$^{\\circ}$",
+    "0.344",
+    "0.377",
+    "0.052",
+    "0.190",
+    "0.000",
+    "0.086$^{\\circ}$"
+   ],
+   [
+    "SmaAt-UNet",
+    "7.3",
+    "0.480",
+    "0.514",
+    "0.259",
+    "0.344",
+    "0.000",
+    "0.146",
+    "0.649",
+    "0.667",
+    "0.513",
+    "0.555",
+    "0.127",
+    "0.292",
+    "0.340",
+    "\\textbf{0.381}$^{\\circ}$",
+    "0.149",
+    "\\textbf{0.199}$^{\\circ}$",
+    "0.040",
+    "0.088$^{\\circ}$"
+   ],
+   [
+    "RainNet",
+    "31.4",
+    "0.488",
+    "0.507",
+    "0.274",
+    "0.335",
+    "0.006",
+    "0.139",
+    "0.639",
+    "0.662",
+    "0.532",
+    "0.549",
+    "0.194",
+    "0.288",
+    "0.326",
+    "0.371",
+    "0.057",
+    "0.184",
+    "0.000",
+    "0.078"
+   ],
+   [
+    "ConvLSTM",
+    "1.7",
+    "0.486",
+    "0.504",
+    "0.261",
+    "0.331",
+    "0.004",
+    "0.137",
+    "0.638",
+    "0.658",
+    "0.528",
+    "0.543",
+    "0.203",
+    "0.284",
+    "0.327",
+    "0.369",
+    "0.057",
+    "0.182",
+    "0.000",
+    "0.064"
+   ],
+   [
+    "exPreCast",
+    "32.0",
+    "0.473",
+    "0.498",
+    "0.232",
+    "0.326",
+    "0.001",
+    "0.131",
+    "0.619",
+    "0.664",
+    "0.521",
+    "0.550",
+    "0.193",
+    "0.289",
+    "0.291",
+    "0.356",
+    "0.037",
+    "0.175",
+    "0.000",
+    "0.075"
+   ]
+  ],
+  "notes": "Bold: best backbone under the full recipe. $^{\\circ}$Paired difference to the U-Net backbone under the full recipe not significant; unmarked full-recipe entries of the other backbones are significantly lower (95\\% day-block bootstrap).",
+  "wide": true,
+  "ncol": 20,
+  "colspec": "@{}lccccccccccccccccccc@{}"
+ },
+ "ladder": {
+  "caption": "Where the Skill Comes From: The Same Two Networks Under Eight Decodings ($+$60 min). Rows (1)--(2) and (4)--(5) Change Only the Operating Point; (2) $\\to$ (5) Changes the Training Recipe (With Test-Time Augmentation); (5) $\\to$ (7) Replaces the Ranking Statistic at the Same Nominal Bias; (7) $\\to$ (8) Moves to the CSI-Optimal Level",
+  "header": [
+   [
+    "",
+    [
+     "Nha Be (thresholds in dBZ)",
+     6
+    ],
+    [
+     "SEVIR (thresholds in VIL units)",
+     6
+    ],
+    [
+     "TAASRAD19 (thresholds in dBZ)",
+     6
+    ]
+   ],
+   [
+    "",
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ],
+    [
+     "CSI",
+     3
+    ],
+    [
+     "Bias",
+     2
+    ],
+    [
+     "MAE",
+     1
+    ]
+   ],
+   [
+    "Decoding",
+    "$\\geq$20",
+    "$\\geq$30",
+    "$\\geq$40",
+    "$\\geq$30",
+    "$\\geq$40",
+    "",
+    "$\\geq$16",
+    "$\\geq$74",
+    "$\\geq$133",
+    "$\\geq$74",
+    "$\\geq$133",
+    "",
+    "$\\geq$20",
+    "$\\geq$30",
+    "$\\geq$40",
+    "$\\geq$30",
+    "$\\geq$40",
+    ""
+   ]
+  ],
+  "body": [
+   {
+    "group": "Plain U-Net (regression only, plain recipe)"
+   },
+   [
+    "\\;(1) raw output, cut at $\\tau_k$",
+    "0.488",
+    "0.259",
+    "0.001",
+    "0.59",
+    "0.00",
+    "2.85",
+    "0.649",
+    "0.537",
+    "0.210",
+    "0.97",
+    "0.46",
+    "9.48",
+    "0.334",
+    "0.065",
+    "0.000",
+    "0.13",
+    "0.00",
+    "0.82"
+   ],
+   [
+    "\\;(2) + quantile mapping",
+    "0.487",
+    "0.307",
+    "0.084",
+    "1.01",
+    "0.99",
+    "2.87",
+    "0.644",
+    "0.538",
+    "0.281",
+    "0.98",
+    "1.03",
+    "9.61",
+    "0.371",
+    "0.177",
+    "0.053",
+    "1.17",
+    "1.29",
+    "0.87"
+   ],
+   {
+    "group": "RainCatcher network (dual head, full recipe)"
+   },
+   [
+    "\\;(3) regression head, one pass",
+    "0.508",
+    "0.295",
+    "0.020",
+    "0.63",
+    "0.04",
+    "2.69",
+    "0.657",
+    "0.555",
+    "0.232",
+    "1.02",
+    "0.52",
+    "9.30",
+    "0.345",
+    "0.077",
+    "0.000",
+    "0.14",
+    "0.00",
+    "0.81"
+   ],
+   [
+    "\\;(4) + 8-pass TTA",
+    "0.512",
+    "0.297",
+    "0.016",
+    "0.62",
+    "0.03",
+    "2.66",
+    "0.658",
+    "0.557",
+    "0.229",
+    "1.02",
+    "0.49",
+    "9.25",
+    "0.346",
+    "0.079",
+    "0.000",
+    "0.15",
+    "0.00",
+    "0.80"
+   ],
+   [
+    "\\;(5) + quantile mapping",
+    "0.509",
+    "0.343",
+    "0.126",
+    "0.98",
+    "0.90",
+    "2.65",
+    "0.654",
+    "0.554",
+    "0.297",
+    "0.99",
+    "1.03",
+    "9.26",
+    "0.378",
+    "0.186",
+    "0.062",
+    "1.20",
+    "1.34",
+    "0.85"
+   ],
+   [
+    "\\;(6) composite, $\\bar p\\geq 0.5$",
+    "0.495",
+    "0.264",
+    "0.011",
+    "0.48",
+    "0.02",
+    "2.60",
+    "0.661",
+    "0.536",
+    "0.184",
+    "0.82",
+    "0.34",
+    "9.01",
+    "0.309",
+    "0.063",
+    "0.000",
+    "0.11",
+    "0.00",
+    "0.83"
+   ],
+   [
+    "\\;(7) composite, unit-bias $p^{\\rm b}$",
+    "0.516$^{*}$",
+    "0.343",
+    "0.145$^{*}$",
+    "0.99",
+    "0.96",
+    "2.65",
+    "0.669$^{*}$",
+    "0.557$^{*}$",
+    "0.295$^{\\downarrow}$",
+    "0.99",
+    "1.04",
+    "9.20",
+    "0.380",
+    "0.198$^{*}$",
+    "0.091$^{*}$",
+    "1.16",
+    "1.38",
+    "0.85"
+   ],
+   [
+    "\\;(8) composite, CSI-optimal $p^{\\star}$",
+    "0.518$^{*}$",
+    "0.348$^{*}$",
+    "0.150$^{*}$",
+    "1.10",
+    "1.18",
+    "2.67",
+    "0.670$^{*}$",
+    "0.559$^{*}$",
+    "0.300$^{*}$",
+    "1.07",
+    "1.22",
+    "9.24",
+    "0.380",
+    "0.198$^{*}$",
+    "0.090$^{*}$",
+    "1.50",
+    "2.62",
+    "0.86"
+   ]
+  ],
+  "notes": "$^{*}$CSI of rows (7) and (8) significantly higher, $^{\\downarrow}$significantly lower, than that of row (5) in a paired day-block bootstrap (95\\%); unmarked entries of these rows do not differ significantly from row (5). Bias: frequency bias. MAE in dBZ (VIL units on SEVIR).",
+  "wide": true,
+  "ncol": 19,
+  "colspec": "@{}lcccccccccccccccccc@{}"
+ },
+ "ranking": {
+  "caption": "Ranking Skill at a Common Operating Point: CSI Differences With Every Field Thresholded for Unit Frequency Bias (Thresholds Fitted on the Validation Set), at $+$30, $+$60, and $+$120 min",
+  "header": [
+   [
+    "",
+    "Base",
+    [
+     "Classifier $-$ regression",
+     3
+    ],
+    [
+     "Full $-$ plain recipe",
+     3
+    ]
+   ],
+   [
+    "Event",
+    "rate (\\%)",
+    "30",
+    "60",
+    "120",
+    "30",
+    "60",
+    "120"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Nha Be"
+   },
+   [
+    "\\;$\\geq$20 dBZ",
+    "11",
+    "$+$0.005",
+    "$+$0.007",
+    "$+$0.002",
+    "$+$0.022",
+    "$+$0.022",
+    "$+$0.024"
+   ],
+   [
+    "\\;$\\geq$30 dBZ",
+    "4.2",
+    "0.000$^{\\circ}$",
+    "0.000$^{\\circ}$",
+    "$-$0.001$^{\\circ}$",
+    "$+$0.032",
+    "$+$0.036",
+    "$+$0.031"
+   ],
+   [
+    "\\;$\\geq$40 dBZ",
+    "0.94",
+    "$+$0.009",
+    "$+$0.019",
+    "$+$0.019",
+    "$+$0.038",
+    "$+$0.042",
+    "$+$0.017"
+   ],
+   {
+    "group": "SEVIR"
+   },
+   [
+    "\\;VIL$\\geq$16",
+    "22",
+    "$+$0.013",
+    "$+$0.015",
+    "$+$0.013",
+    "$+$0.007",
+    "$+$0.009",
+    "$+$0.015"
+   ],
+   [
+    "\\;VIL$\\geq$74",
+    "10",
+    "$+$0.001",
+    "$+$0.002",
+    "$+$0.001$^{\\circ}$",
+    "$+$0.011",
+    "$+$0.016",
+    "$+$0.023"
+   ],
+   [
+    "\\;VIL$\\geq$133",
+    "2.2",
+    "$-$0.003",
+    "$-$0.003",
+    "$-$0.004",
+    "$+$0.013",
+    "$+$0.015",
+    "$+$0.017"
+   ],
+   [
+    "\\;VIL$\\geq$181",
+    "0.37",
+    "$-$0.006",
+    "$+$0.004",
+    "$+$0.004$^{\\circ}$",
+    "$+$0.013",
+    "$+$0.013",
+    "$+$0.003$^{\\circ}$"
+   ],
+   {
+    "group": "TAASRAD19"
+   },
+   [
+    "\\;$\\geq$20 dBZ",
+    "1.9",
+    "$-$0.001$^{\\circ}$",
+    "$+$0.001$^{\\circ}$",
+    "$+$0.001$^{\\circ}$",
+    "$+$0.014",
+    "$+$0.008",
+    "$+$0.005$^{\\circ}$"
+   ],
+   [
+    "\\;$\\geq$30 dBZ",
+    "0.32",
+    "$+$0.003$^{\\circ}$",
+    "$+$0.012",
+    "$+$0.014",
+    "$+$0.009",
+    "$+$0.009",
+    "$-$0.002$^{\\circ}$"
+   ],
+   [
+    "\\;$\\geq$40 dBZ",
+    "0.049",
+    "$+$0.015",
+    "$+$0.029",
+    "$+$0.028",
+    "$+$0.016",
+    "$+$0.009",
+    "$-$0.008"
+   ]
+  ],
+  "notes": "Left block: exceedance probability minus the regression head of the same network (both with test-time augmentation). Right block: that regression head minus the output of the plain U-Net, i.e., the effect of the full recipe and of the test-time augmentation on the ranking by the regression output. $^{\\circ}$Not significant (95\\% paired day-block bootstrap).",
+  "wide": false,
+  "ncol": 8,
+  "colspec": "@{}lccccccc@{}"
+ },
+ "fss": {
+  "caption": "CSI at $+$60 min for Thresholds Outside the Calibrated Events (Rain-Rate Thresholds Through the Marshall--Palmer Relation; on SEVIR, the Six Standard Levels, of Which 160 and 219 Are Not Calibrated) and Fractions Skill Score (FSS) at $+$60 min for Four Neighborhood Sizes",
+  "header": [
+   [
+    "",
+    [
+     "CSI at $+$60 min",
+     6
+    ],
+    [
+     "FSS, middle event",
+     4
+    ],
+    [
+     "FSS, heavy event",
+     4
+    ]
+   ],
+   [
+    "Neighborhood (pixels)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "1",
+    "5",
+    "17",
+    "33",
+    "1",
+    "5",
+    "17",
+    "33"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Nha Be: CSI at 0.5 / 2 / 5 / 10 / 20 mm\\,h$^{-1}$; FSS at $\\geq$30 dBZ and $\\geq$40 dBZ"
+   },
+   [
+    "\\;Persistence",
+    "0.322",
+    "0.181",
+    "0.080",
+    "0.034",
+    "0.014",
+    "",
+    "0.259",
+    "0.344",
+    "0.482",
+    "0.606",
+    "0.054",
+    "0.094",
+    "0.198",
+    "0.345"
+   ],
+   [
+    "\\;Extrapolation (LK)",
+    "0.385",
+    "0.228",
+    "0.106",
+    "0.048",
+    "0.021",
+    "",
+    "0.316",
+    "0.416",
+    "0.571",
+    "0.687",
+    "0.079",
+    "0.137",
+    "0.287",
+    "0.458"
+   ],
+   [
+    "\\;S-PROG",
+    "0.439",
+    "0.268",
+    "0.126",
+    "0.050",
+    "0.016",
+    "",
+    "0.364",
+    "0.435",
+    "0.548",
+    "0.644",
+    "0.077",
+    "0.108",
+    "0.186",
+    "0.292"
+   ],
+   [
+    "\\;ANVIL",
+    "0.371",
+    "0.244",
+    "0.129",
+    "0.065",
+    "0.027",
+    "",
+    "0.345",
+    "0.441",
+    "0.591",
+    "0.702",
+    "0.105",
+    "0.168",
+    "0.321",
+    "0.485"
+   ],
+   [
+    "\\;LINDA",
+    "0.404",
+    "0.285",
+    "0.161",
+    "0.082",
+    "0.028",
+    "",
+    "0.398",
+    "0.469",
+    "0.582",
+    "0.677",
+    "0.128",
+    "0.181",
+    "0.301",
+    "0.438"
+   ],
+   [
+    "\\;STEPS, ens. mean",
+    "0.405",
+    "0.255",
+    "0.106",
+    "0.022",
+    "0.001",
+    "",
+    "0.348",
+    "0.441",
+    "0.558",
+    "0.642",
+    "0.027",
+    "0.047",
+    "0.095",
+    "0.152"
+   ],
+   [
+    "\\;Plain U-Net",
+    "0.507",
+    "0.333",
+    "0.079",
+    "0.002",
+    "0.000",
+    "",
+    "0.411",
+    "0.502",
+    "0.628",
+    "0.719",
+    "0.001",
+    "0.002",
+    "0.003",
+    "0.003"
+   ],
+   [
+    "\\;Plain U-Net + QM",
+    "0.505",
+    "0.350",
+    "0.201",
+    "0.101",
+    "0.040",
+    "",
+    "0.470",
+    "0.553",
+    "0.665",
+    "0.744",
+    "0.155",
+    "0.211",
+    "0.291",
+    "0.349"
+   ],
+   [
+    "\\;Regression head + QM$^{a}$",
+    "0.526",
+    "\\textbf{0.385}",
+    "0.241",
+    "0.142",
+    "0.080",
+    "",
+    "0.511",
+    "0.604",
+    "\\textbf{0.723}",
+    "\\textbf{0.799}",
+    "0.223",
+    "0.306",
+    "0.419",
+    "0.488"
+   ],
+   [
+    "\\;RainCatcher, unit bias",
+    "0.527",
+    "\\textbf{0.385}",
+    "0.243",
+    "0.157",
+    "\\textbf{0.087}",
+    "",
+    "0.511",
+    "0.603",
+    "0.722",
+    "0.797",
+    "0.253",
+    "0.346",
+    "\\textbf{0.479}",
+    "\\textbf{0.569}"
+   ],
+   [
+    "\\;RainCatcher, CSI-opt.",
+    "\\textbf{0.530}",
+    "\\textbf{0.385}",
+    "\\textbf{0.245}",
+    "\\textbf{0.161}",
+    "\\textbf{0.087}",
+    "",
+    "\\textbf{0.516}",
+    "\\textbf{0.605}",
+    "0.719",
+    "0.792",
+    "\\textbf{0.261}",
+    "\\textbf{0.348}",
+    "0.471",
+    "0.553"
+   ],
+   {
+    "group": "TAASRAD19: CSI at 0.5 / 2 / 5 / 10 / 20 mm\\,h$^{-1}$; FSS at $\\geq$30 dBZ and $\\geq$40 dBZ"
+   },
+   [
+    "\\;Persistence",
+    "0.233",
+    "0.090",
+    "0.046",
+    "0.026",
+    "0.011",
+    "",
+    "0.137",
+    "0.222",
+    "0.368",
+    "0.504",
+    "0.043",
+    "0.085",
+    "0.191",
+    "0.338"
+   ],
+   [
+    "\\;Extrapolation (LK)",
+    "0.263",
+    "0.096",
+    "0.040",
+    "0.018",
+    "0.008",
+    "",
+    "0.140",
+    "0.241",
+    "0.423",
+    "0.572",
+    "0.030",
+    "0.065",
+    "0.195",
+    "0.377"
+   ],
+   [
+    "\\;S-PROG",
+    "0.306",
+    "0.109",
+    "0.051",
+    "0.021",
+    "0.007",
+    "",
+    "0.160",
+    "0.227",
+    "0.367",
+    "0.501",
+    "0.033",
+    "0.057",
+    "0.143",
+    "0.283"
+   ],
+   [
+    "\\;ANVIL",
+    "0.256",
+    "0.115",
+    "0.058",
+    "0.027",
+    "0.013",
+    "",
+    "0.176",
+    "0.283",
+    "0.456",
+    "0.588",
+    "0.044",
+    "0.084",
+    "0.219",
+    "0.389"
+   ],
+   [
+    "\\;LINDA",
+    "0.315",
+    "0.150",
+    "0.073",
+    "0.040",
+    "0.014",
+    "",
+    "0.216",
+    "0.295",
+    "0.432",
+    "0.549",
+    "0.068",
+    "0.108",
+    "0.215",
+    "0.341"
+   ],
+   [
+    "\\;STEPS, ens. mean",
+    "0.302",
+    "0.119",
+    "0.038",
+    "0.008",
+    "0.000",
+    "",
+    "0.168",
+    "0.263",
+    "0.394",
+    "0.495",
+    "0.008",
+    "0.018",
+    "0.060",
+    "0.138"
+   ],
+   [
+    "\\;Plain U-Net",
+    "0.375",
+    "0.118",
+    "0.017",
+    "0.000",
+    "0.000",
+    "",
+    "0.123",
+    "0.197",
+    "0.313",
+    "0.394",
+    "0.000",
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "\\;Plain U-Net + QM",
+    "0.404",
+    "0.207",
+    "0.122",
+    "0.063",
+    "0.021",
+    "",
+    "0.301",
+    "0.399",
+    "0.514",
+    "0.585",
+    "0.100",
+    "0.146",
+    "0.212",
+    "0.253"
+   ],
+   [
+    "\\;Regression head + QM$^{a}$",
+    "\\textbf{0.412}",
+    "0.214",
+    "0.129",
+    "0.073",
+    "0.028",
+    "",
+    "0.314",
+    "0.413",
+    "0.526",
+    "0.594",
+    "0.117",
+    "0.169",
+    "0.241",
+    "0.286"
+   ],
+   [
+    "\\;RainCatcher, unit bias",
+    "\\textbf{0.412}",
+    "0.216",
+    "0.135",
+    "0.087",
+    "\\textbf{0.035}",
+    "",
+    "\\textbf{0.331}",
+    "\\textbf{0.435}",
+    "\\textbf{0.556}",
+    "\\textbf{0.628}",
+    "\\textbf{0.166}",
+    "\\textbf{0.240}",
+    "\\textbf{0.351}",
+    "\\textbf{0.422}"
+   ],
+   [
+    "\\;RainCatcher, CSI-opt.",
+    "\\textbf{0.412}",
+    "\\textbf{0.218}",
+    "\\textbf{0.138}",
+    "\\textbf{0.092}",
+    "0.031",
+    "",
+    "0.330",
+    "0.421",
+    "0.525",
+    "0.585",
+    "0.165",
+    "0.215",
+    "0.284",
+    "0.328"
+   ],
+   {
+    "group": "SEVIR: CSI at VIL$\\geq$16 / 74 / 133 / 160 / 181 / 219; FSS at VIL$\\geq$74 and VIL$\\geq$133"
+   },
+   [
+    "\\;Persistence",
+    "0.480",
+    "0.325",
+    "0.109",
+    "0.043",
+    "0.023",
+    "0.009",
+    "0.491",
+    "0.544",
+    "0.628",
+    "0.699",
+    "0.196",
+    "0.249",
+    "0.354",
+    "0.464"
+   ],
+   [
+    "\\;Extrapolation (LK)",
+    "0.532",
+    "0.421",
+    "0.163",
+    "0.082",
+    "0.056",
+    "0.021",
+    "0.593",
+    "0.657",
+    "0.749",
+    "0.809",
+    "0.280",
+    "0.355",
+    "0.497",
+    "0.620"
+   ],
+   [
+    "\\;S-PROG",
+    "0.562",
+    "0.460",
+    "0.188",
+    "0.083",
+    "0.052",
+    "0.018",
+    "0.630",
+    "0.679",
+    "0.754",
+    "0.809",
+    "0.316",
+    "0.372",
+    "0.476",
+    "0.575"
+   ],
+   [
+    "\\;ANVIL",
+    "0.463",
+    "0.394",
+    "0.184",
+    "0.099",
+    "0.066",
+    "0.023",
+    "0.565",
+    "0.625",
+    "0.714",
+    "0.772",
+    "0.311",
+    "0.382",
+    "0.519",
+    "0.633"
+   ],
+   [
+    "\\;LINDA",
+    "0.543",
+    "0.459",
+    "0.218",
+    "0.122",
+    "0.082",
+    "0.025",
+    "0.629",
+    "0.678",
+    "0.755",
+    "0.814",
+    "0.358",
+    "0.416",
+    "0.526",
+    "0.627"
+   ],
+   [
+    "\\;STEPS, ens. mean",
+    "0.576",
+    "0.460",
+    "0.181",
+    "0.077",
+    "0.039",
+    "0.002",
+    "0.630",
+    "0.682",
+    "0.754",
+    "0.806",
+    "0.307",
+    "0.371",
+    "0.476",
+    "0.563"
+   ],
+   [
+    "\\;Plain U-Net",
+    "0.649",
+    "0.537",
+    "0.210",
+    "0.084",
+    "0.032",
+    "0.001",
+    "0.699",
+    "0.746",
+    "0.816",
+    "0.865",
+    "0.346",
+    "0.415",
+    "0.529",
+    "0.614"
+   ],
+   [
+    "\\;Plain U-Net + QM",
+    "0.644",
+    "0.538",
+    "0.281",
+    "0.174",
+    "0.137",
+    "0.068",
+    "0.700",
+    "0.747",
+    "0.817",
+    "0.865",
+    "0.439",
+    "0.505",
+    "0.609",
+    "0.686"
+   ],
+   [
+    "\\;Regression head + QM$^{a}$",
+    "0.654",
+    "0.554",
+    "0.297",
+    "0.186",
+    "0.151",
+    "\\textbf{0.077}",
+    "0.713",
+    "0.761",
+    "0.829",
+    "0.876",
+    "0.458",
+    "\\textbf{0.525}",
+    "\\textbf{0.630}",
+    "\\textbf{0.704}"
+   ],
+   [
+    "\\;RainCatcher, unit bias",
+    "0.669",
+    "0.557",
+    "0.295",
+    "0.188",
+    "0.155",
+    "\\textbf{0.077}",
+    "0.715",
+    "\\textbf{0.763}",
+    "\\textbf{0.831}",
+    "\\textbf{0.877}",
+    "0.455",
+    "0.522",
+    "0.625",
+    "0.699"
+   ],
+   [
+    "\\;RainCatcher, CSI-opt.",
+    "\\textbf{0.670}",
+    "\\textbf{0.559}",
+    "\\textbf{0.300}",
+    "\\textbf{0.189}",
+    "\\textbf{0.158}",
+    "\\textbf{0.077}",
+    "\\textbf{0.717}",
+    "\\textbf{0.763}",
+    "0.829",
+    "0.874",
+    "\\textbf{0.461}",
+    "0.524",
+    "0.621",
+    "0.689"
+   ]
+  ],
+  "notes": "Bold: best in column within a dataset. QM: quantile mapping fitted on the validation set. $^{a}$Regression head of the RainCatcher network with test-time augmentation. One pixel is 0.9 km on Nha Be and 1 km on SEVIR and TAASRAD19. The CSI values at the uncalibrated thresholds are not at matched frequency bias (Section~\\ref{sup:offgrid}).",
+  "wide": true,
+  "ncol": 15,
+  "colspec": "@{}lcccccccccccccc@{}"
+ },
+ "prob": {
+  "caption": "Probabilistic Verification at $+$60 min: Exceedance Head of RainCatcher (Mean of Eight Dihedral Passes) Against the Member Fraction of a 20-Member STEPS Ensemble",
+  "header": [
+   [
+    "",
+    [
+     "BSS",
+     2
+    ],
+    [
+     "Reliability$^{a}$",
+     2
+    ],
+    [
+     "ROC area",
+     2
+    ],
+    [
+     "Best CSI$^{b}$",
+     2
+    ]
+   ],
+   [
+    "Event",
+    "Proposed",
+    "STEPS",
+    "Proposed",
+    "STEPS",
+    "Proposed",
+    "STEPS",
+    "Proposed",
+    "STEPS"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Nha Be"
+   },
+   [
+    "\\;$\\geq$20 dBZ",
+    "\\textbf{0.50}",
+    "0.35",
+    "0.5",
+    "2",
+    "\\textbf{0.952}",
+    "0.897",
+    "\\textbf{0.518}",
+    "0.408"
+   ],
+   [
+    "\\;$\\geq$30 dBZ",
+    "\\textbf{0.33}",
+    "0.15",
+    "0.3",
+    "8",
+    "\\textbf{0.950}",
+    "0.840",
+    "\\textbf{0.350}",
+    "0.223"
+   ],
+   [
+    "\\;$\\geq$40 dBZ",
+    "\\textbf{0.11}",
+    "$-$0.03",
+    "0.2",
+    "44",
+    "\\textbf{0.942}",
+    "0.672",
+    "\\textbf{0.153}",
+    "0.050"
+   ],
+   {
+    "group": "SEVIR"
+   },
+   [
+    "\\;VIL$\\geq$16",
+    "\\textbf{0.64}",
+    "0.49",
+    "0.2",
+    "17",
+    "\\textbf{0.951}",
+    "0.892",
+    "\\textbf{0.670}",
+    "0.575"
+   ],
+   [
+    "\\;VIL$\\geq$74",
+    "\\textbf{0.55}",
+    "0.42",
+    "0.2",
+    "6",
+    "\\textbf{0.954}",
+    "0.888",
+    "\\textbf{0.559}",
+    "0.463"
+   ],
+   [
+    "\\;VIL$\\geq$133",
+    "\\textbf{0.27}",
+    "0.14",
+    "0.2",
+    "12",
+    "\\textbf{0.949}",
+    "0.834",
+    "\\textbf{0.300}",
+    "0.212"
+   ],
+   [
+    "\\;VIL$\\geq$181",
+    "\\textbf{0.12}",
+    "$-$0.02",
+    "0.4",
+    "44",
+    "\\textbf{0.942}",
+    "0.701",
+    "\\textbf{0.161}",
+    "0.068"
+   ],
+   {
+    "group": "TAASRAD19"
+   },
+   [
+    "\\;$\\geq$20 dBZ",
+    "\\textbf{0.38}",
+    "0.24",
+    "0.1",
+    "8",
+    "\\textbf{0.972}",
+    "0.877",
+    "\\textbf{0.381}",
+    "0.283"
+   ],
+   [
+    "\\;$\\geq$30 dBZ",
+    "\\textbf{0.16}",
+    "0.02",
+    "0.5",
+    "33",
+    "\\textbf{0.970}",
+    "0.770",
+    "\\textbf{0.199}",
+    "0.110"
+   ],
+   [
+    "\\;$\\geq$40 dBZ",
+    "\\textbf{0.05}",
+    "$-$0.03",
+    "4.2",
+    "39",
+    "\\textbf{0.960}",
+    "0.623",
+    "\\textbf{0.092}",
+    "0.029"
+   ]
+  ],
+  "notes": "BSS: Brier skill score against the sample climatology. $^{a}$Reliability term of the Brier score relative to its uncertainty term, in units of $10^{-3}$ (20 probability bins for RainCatcher, the 21 member counts for STEPS); it is the gain in BSS that a recalibration of these bins (member counts) would bring. $^{b}$Highest CSI over all thresholds of the probability (steps of 0.001 for RainCatcher, 1 to 20 members for STEPS), chosen on the test set itself and therefore an upper bound for either system. Every Brier-score difference is significant (95\\% paired day-block bootstrap).",
+  "wide": false,
+  "ncol": 9,
+  "colspec": "@{}lcccccccc@{}"
+ },
+ "recipe": {
+  "caption": "Training-Recipe Ablation on Nha Be: Regression Output Before and After Quantile Mapping (QM). CSI$_{20}$, CSI$_{30}$, and MAE at $+$60 min; CSI$_{40}$ at $+$30 min",
+  "header": [
+   [
+    "",
+    [
+     "Raw output",
+     4
+    ],
+    [
+     "After QM$^{d}$",
+     2
+    ]
+   ],
+   [
+    "Training variant",
+    "CSI$_{20}$",
+    "CSI$_{30}$",
+    "CSI$_{40}$",
+    "MAE",
+    "CSI$_{30}$",
+    "CSI$_{40}$"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Cumulative changes to the plain U-Net"
+   },
+   [
+    "\\;plain recipe (8 epochs, 2020--21)",
+    "0.488",
+    "0.259",
+    "0.055",
+    "2.85",
+    "0.310",
+    "0.206"
+   ],
+   [
+    "\\;+ dihedral augmentation",
+    "0.491",
+    "0.250",
+    "0.101",
+    "2.87",
+    "0.319",
+    "0.214"
+   ],
+   [
+    "\\;+ epochs: 8 $\\to$ 16",
+    "0.498",
+    "0.261",
+    "0.101",
+    "2.93",
+    "0.322",
+    "0.218"
+   ],
+   [
+    "\\;+ non-validation days of 2022",
+    "0.504",
+    "0.282",
+    "0.128",
+    "2.75",
+    "0.334",
+    "0.231"
+   ],
+   [
+    "\\;+ weight averaging (EMA)",
+    "0.505",
+    "0.284",
+    "0.129",
+    "2.73",
+    "0.336",
+    "0.236"
+   ],
+   [
+    "\\;+ exceedance head",
+    "0.507",
+    "0.286",
+    "0.130",
+    "2.72",
+    "0.338",
+    "0.238"
+   ],
+   [
+    "\\;+ epochs: 16 $\\to$ 32 \\textit{(RainCatcher)}",
+    "0.508",
+    "0.295",
+    "0.139",
+    "2.69",
+    "0.343",
+    "0.244"
+   ],
+   [
+    "\\;+ epochs: 32 $\\to$ 64",
+    "0.510",
+    "0.296",
+    "0.142",
+    "2.70",
+    "0.345",
+    "0.245"
+   ],
+   {
+    "group": "Alternatives not adopted (relative to the row they modify)"
+   },
+   [
+    "\\;six input frames$^{a}$",
+    "0.490",
+    "0.282",
+    "0.158",
+    "2.88",
+    "0.313",
+    "0.221"
+   ],
+   [
+    "\\;intensity weight $1+16y$$^{a}$",
+    "0.471",
+    "0.276",
+    "0.121",
+    "3.66",
+    "0.312",
+    "0.237"
+   ],
+   [
+    "\\;soft-CSI loss$^{a}$",
+    "0.489",
+    "0.291",
+    "0.148",
+    "2.87",
+    "0.310",
+    "0.213"
+   ],
+   [
+    "\\;wider U-Net (44\\,M parameters)$^{b}$",
+    "0.488",
+    "0.260",
+    "0.112",
+    "2.99",
+    "0.314",
+    "0.213"
+   ],
+   [
+    "\\;time-of-day and season inputs$^{c}$",
+    "0.504",
+    "0.275",
+    "0.128",
+    "2.73",
+    "0.335",
+    "0.233"
+   ],
+   [
+    "\\;multi-scale pooled loss$^{c}$",
+    "0.505",
+    "0.283",
+    "0.130",
+    "2.73",
+    "0.335",
+    "0.236"
+   ],
+   [
+    "\\;advected frames as inputs$^{c}$",
+    "0.500",
+    "0.272",
+    "0.121",
+    "2.77",
+    "0.329",
+    "0.230"
+   ],
+   [
+    "\\;Lagrangian residual output$^{c}$",
+    "0.483",
+    "0.250",
+    "0.127",
+    "2.88",
+    "0.304",
+    "0.203"
+   ]
+  ],
+  "notes": "$^{a}$Modifies the plain recipe. $^{b}$Modifies the augmentation row. $^{c}$Modifies the weight-averaging row. $^{d}$From the development-time evaluation runs; from the weight-averaging row downward and in the rows marked $c$, with test-time augmentation. The first row reads 0.310 here and 0.307 in Table~\\ref{tab:ladder}, which was recomputed with the final calibration code. Each row is a single run (seed spreads in Section~\\ref{S-sup:ablation}).",
+  "wide": false,
+  "ncol": 7,
+  "colspec": "@{}lcccccc@{}"
+ },
+ "robust": {
+  "caption": "Robustness to the Training Seed and to the Choice of Test Year",
+  "header": [
+   [
+    "",
+    "Test",
+    [
+     "CSI at $+$60 min",
+     3
+    ]
+   ],
+   [
+    "Experiment",
+    "windows",
+    "$\\geq$20 dBZ$^{a}$",
+    "$\\geq$30 dBZ$^{a}$",
+    "$\\geq$40 dBZ$^{a}$"
+   ]
+  ],
+  "body": [
+   {
+    "group": "Three training seeds, composite (min--max)"
+   },
+   [
+    "\\;Nha Be",
+    "2320",
+    "0.517--0.518",
+    "0.347--0.348",
+    "0.150--0.151"
+   ],
+   [
+    "\\;SEVIR",
+    "4106",
+    "0.670--0.670",
+    "0.559--0.559",
+    "0.300--0.301"
+   ],
+   [
+    "\\;TAASRAD19",
+    "2135",
+    "0.380--0.381",
+    "0.198--0.200",
+    "0.088--0.091"
+   ],
+   {
+    "group": "Three training seeds, single-head U-Net on Nha Be$^{b}$ (min--max)"
+   },
+   [
+    "\\;raw output",
+    "2320",
+    "0.498--0.500",
+    "0.261--0.288",
+    "0.003--0.012"
+   ],
+   [
+    "\\;after quantile mapping",
+    "2320",
+    "0.495--0.499",
+    "0.322--0.329",
+    "0.098--0.111"
+   ],
+   {
+    "group": "Three training seeds, plain U-Net on SEVIR$^{c}$ (min--max)"
+   },
+   [
+    "\\;raw output",
+    "4106",
+    "0.648--0.651",
+    "0.537--0.542",
+    "0.210--0.246"
+   ],
+   [
+    "\\;after quantile mapping",
+    "4106",
+    "0.643--0.645",
+    "0.538--0.541",
+    "0.281--0.282"
+   ],
+   {
+    "group": "Three training seeds, plain U-Net on TAASRAD19$^{c}$ (min--max)"
+   },
+   [
+    "\\;raw output",
+    "2135",
+    "0.334--0.347",
+    "0.054--0.065",
+    "0.000--0.000"
+   ],
+   [
+    "\\;after quantile mapping",
+    "2135",
+    "0.368--0.371",
+    "0.176--0.177",
+    "0.048--0.053"
+   ],
+   {
+    "group": "Leave-one-year-out on Nha Be: RainCatcher (gain over the plain U-Net)"
+   },
+   [
+    "\\;test year 2020",
+    "2026",
+    "0.523 ($+$0.035)",
+    "0.346 ($+$0.094)",
+    "0.153 ($+$0.134)"
+   ],
+   [
+    "\\;test year 2021",
+    "2374",
+    "0.505 ($+$0.032)",
+    "0.328 ($+$0.074)",
+    "0.142 ($+$0.133)"
+   ],
+   [
+    "\\;test year 2022",
+    "2004",
+    "0.506 ($+$0.027)",
+    "0.349 ($+$0.075)",
+    "0.146 ($+$0.143)"
+   ],
+   [
+    "\\;test year 2023",
+    "2320",
+    "0.518 ($+$0.029)",
+    "0.348 ($+$0.089)",
+    "0.150 ($+$0.149)"
+   ]
+  ],
+  "notes": "$^{a}$VIL 16, 74, and 133 on SEVIR. $^{b}$Third row of Table~\\ref{M-tab:recipe} (training years only, augmentation, 16 epochs, no weight averaging), development-time evaluation. $^{c}$The U-Net of Tables~\\ref{M-tab:main_sevir}--\\ref{M-tab:common} (plain recipe) and two further seeds of it. Every leave-one-year-out gain is significant (95\\% paired day-block bootstrap). In each fold, two of the other years are training years, and every fifth of the days with data of the third (2023, or 2022 when 2023 is tested) forms the validation set; the network, the quantile maps, and the thresholds are refitted without access to the test year.",
+  "wide": false,
+  "ncol": 5,
+  "colspec": "@{}lcccc@{}"
+ }
+}

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Outputs of the scripts: checkpoints, score files, analysis outputs, regenerated tables
+/results/
+/analysis/out/
+/tables/
+*.pt
+
+# The exPreCast baseline. scripts/get_exprecast.py writes this file from the official exPreCast repository,
+# which has no license: do not add it to a public repository.
+/raincatcher/exprecast.py
+
+# Data are kept outside the repository (see docs/DATA.md)
+/RainCatcher_data/
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.parquet
+
+# Editors and operating systems
+.DS_Store
+.vscode/
+.idea/

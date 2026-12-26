@@ -1,0 +1,28 @@
+\begin{table}[!t]
+\centering
+\caption{Ranking Skill at a Common Operating Point: CSI Differences With Every Field Thresholded for Unit Frequency Bias (Thresholds Fitted on the Validation Set), at $+$30, $+$60, and $+$120 min}
+\label{tab:ranking}
+\scriptsize\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & Base & \multicolumn{3}{c}{Classifier $-$ regression} & \multicolumn{3}{c}{Full $-$ plain recipe} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Event & rate (\%) & 30 & 60 & 120 & 30 & 60 & 120 \\
+\midrule
+\multicolumn{8}{l}{\textit{Nha Be}} \\
+\;$\geq$20 dBZ & 11 & $+$0.005 & $+$0.007 & $+$0.002 & $+$0.022 & $+$0.022 & $+$0.024 \\
+\;$\geq$30 dBZ & 4.2 & 0.000$^{\circ}$ & 0.000$^{\circ}$ & $-$0.001$^{\circ}$ & $+$0.032 & $+$0.036 & $+$0.031 \\
+\;$\geq$40 dBZ & 0.94 & $+$0.009 & $+$0.019 & $+$0.019 & $+$0.038 & $+$0.042 & $+$0.017 \\
+\multicolumn{8}{l}{\textit{SEVIR}} \\
+\;VIL$\geq$16 & 22 & $+$0.013 & $+$0.015 & $+$0.013 & $+$0.007 & $+$0.009 & $+$0.015 \\
+\;VIL$\geq$74 & 10 & $+$0.001 & $+$0.002 & $+$0.001$^{\circ}$ & $+$0.011 & $+$0.016 & $+$0.023 \\
+\;VIL$\geq$133 & 2.2 & $-$0.003 & $-$0.003 & $-$0.004 & $+$0.013 & $+$0.015 & $+$0.017 \\
+\;VIL$\geq$181 & 0.37 & $-$0.006 & $+$0.004 & $+$0.004$^{\circ}$ & $+$0.013 & $+$0.013 & $+$0.003$^{\circ}$ \\
+\multicolumn{8}{l}{\textit{TAASRAD19}} \\
+\;$\geq$20 dBZ & 1.9 & $-$0.001$^{\circ}$ & $+$0.001$^{\circ}$ & $+$0.001$^{\circ}$ & $+$0.014 & $+$0.008 & $+$0.005$^{\circ}$ \\
+\;$\geq$30 dBZ & 0.32 & $+$0.003$^{\circ}$ & $+$0.012 & $+$0.014 & $+$0.009 & $+$0.009 & $-$0.002$^{\circ}$ \\
+\;$\geq$40 dBZ & 0.049 & $+$0.015 & $+$0.029 & $+$0.028 & $+$0.016 & $+$0.009 & $-$0.008 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Left block: exceedance probability minus the regression head of the same network (both with test-time augmentation). Right block: that regression head minus the output of the plain U-Net, i.e., the effect of the full recipe and of the test-time augmentation on the ranking by the regression output. $^{\circ}$Not significant (95\% paired day-block bootstrap).}
+\end{table}

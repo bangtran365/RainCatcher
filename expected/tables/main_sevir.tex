@@ -1,0 +1,35 @@
+\begin{table}[!t]
+\centering
+\caption{Results on SEVIR, Test Year 2019 (4106 Windows on 285 Days). Subscripts Are Event Thresholds in VIL Units; Bias Is the Frequency Bias; MAE Is in VIL Units}
+\label{tab:main_sevir}
+\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CSI$_{16}$} & \multicolumn{1}{c}{CSI$_{74}$} & \multicolumn{2}{c}{CSI$_{133}$} & \multicolumn{1}{c}{Bias$_{74}$} & \multicolumn{1}{c}{MAE} \\
+\cmidrule(lr){2-4} \cmidrule(lr){6-7}
+Lead time (min) & 30 & 60 & 120 & 60 & 30 & 60 & 60 & 60 \\
+\midrule
+\multicolumn{9}{l}{\textit{Extrapolation and stochastic methods}} \\
+Persistence & 0.592 & 0.480 & 0.359 & 0.325 & 0.181 & 0.109 & 0.95 & 14.95 \\
+Extrapolation (LK) & 0.672 & 0.532 & 0.367 & 0.421 & 0.291 & 0.163 & 0.80 & 12.02 \\
+S-PROG & 0.698 & 0.562 & 0.392 & 0.460 & 0.319 & 0.188 & 0.81 & 11.63 \\
+ANVIL & 0.599 & 0.463 & 0.312 & 0.394 & 0.310 & 0.184 & 0.76 & 13.29 \\
+LINDA & 0.664 & 0.543 & 0.406 & 0.459 & 0.353 & 0.218 & 0.99 & 12.57 \\
+STEPS, ens. mean & 0.702 & 0.576 & 0.432 & 0.460 & 0.306 & 0.181 & 1.01 & 12.08 \\
+\multicolumn{9}{l}{\textit{Network baselines (plain recipe unless marked native)}} \\
+ConvLSTM & 0.729 & 0.638 & 0.533 & 0.528 & 0.342 & 0.203 & 1.01 & 9.92 \\
+PredRNN & 0.734 & 0.646 & \underline{0.543}$^{\circ}$ & 0.538 & 0.355 & 0.225 & 1.03 & 9.71 \\
+SimVP & 0.737 & 0.647 & 0.537 & \underline{0.541} & \underline{0.359} & 0.222 & 1.01 & 9.63 \\
+RainNet & 0.728 & 0.639 & 0.515 & 0.532 & 0.342 & 0.194 & 1.01 & 9.77 \\
+SmaAt-UNet & 0.737 & \underline{0.649} & 0.528 & 0.513 & 0.256 & 0.127 & 0.84 & \underline{9.39} \\
+exPreCast & 0.703 & 0.619 & 0.530 & 0.521 & 0.313 & 0.193 & 1.01 & 10.40 \\
+exPreCast, native & 0.723 & 0.639 & 0.529 & 0.528 & 0.348 & \underline{0.230} & 0.96 & 9.91 \\
+U-Net & \underline{0.740} & \underline{0.649} & 0.525 & 0.537 & 0.350 & 0.210 & 0.97 & 9.48 \\
+\multicolumn{9}{l}{\textit{Proposed}} \\
+RainCatcher, unit bias & \textbf{0.758} & 0.669 & 0.541 & 0.557 & 0.403 & 0.295 & 0.99 & \textbf{9.20} \\
+RainCatcher, CSI-opt. & \textbf{0.758} & \textbf{0.670} & \textbf{0.545} & \textbf{0.559} & \textbf{0.405} & \textbf{0.300} & 1.07 & 9.24 \\
+\quad $\pm$ (95\% CI) & 0.009 & 0.012 & 0.014 & 0.013 & 0.012 & 0.013 &  & 0.42 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Bold: best; underlined: best baseline. $^{\circ}$Paired difference to RainCatcher (CSI-optimal) not significant (95\% day-block bootstrap interval contains zero); all other differences are significant. $\pm$: half-width of the 95\% day-block bootstrap interval of the row above.}
+\end{table}

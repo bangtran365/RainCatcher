@@ -1,0 +1,33 @@
+\begin{table}[!t]
+\centering
+\caption{Robustness to the Training Seed and to the Choice of Test Year}
+\label{tab:robust}
+\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Test & \multicolumn{3}{c}{CSI at $+$60 min} \\
+\cmidrule(lr){3-5}
+Experiment & windows & $\geq$20 dBZ$^{a}$ & $\geq$30 dBZ$^{a}$ & $\geq$40 dBZ$^{a}$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Three training seeds, composite (min--max)}} \\
+\;Nha Be & 2320 & 0.517--0.518 & 0.347--0.348 & 0.150--0.151 \\
+\;SEVIR & 4106 & 0.670--0.670 & 0.559--0.559 & 0.300--0.301 \\
+\;TAASRAD19 & 2135 & 0.380--0.381 & 0.198--0.200 & 0.088--0.091 \\
+\multicolumn{5}{l}{\textit{Three training seeds, single-head U-Net on Nha Be$^{b}$ (min--max)}} \\
+\;raw output & 2320 & 0.498--0.500 & 0.261--0.288 & 0.003--0.012 \\
+\;after quantile mapping & 2320 & 0.495--0.499 & 0.322--0.329 & 0.098--0.111 \\
+\multicolumn{5}{l}{\textit{Three training seeds, plain U-Net on SEVIR$^{c}$ (min--max)}} \\
+\;raw output & 4106 & 0.648--0.651 & 0.537--0.542 & 0.210--0.246 \\
+\;after quantile mapping & 4106 & 0.643--0.645 & 0.538--0.541 & 0.281--0.282 \\
+\multicolumn{5}{l}{\textit{Three training seeds, plain U-Net on TAASRAD19$^{c}$ (min--max)}} \\
+\;raw output & 2135 & 0.334--0.347 & 0.054--0.065 & 0.000--0.000 \\
+\;after quantile mapping & 2135 & 0.368--0.371 & 0.176--0.177 & 0.048--0.053 \\
+\multicolumn{5}{l}{\textit{Leave-one-year-out on Nha Be: RainCatcher (gain over the plain U-Net)}} \\
+\;test year 2020 & 2026 & 0.523 ($+$0.035) & 0.346 ($+$0.094) & 0.153 ($+$0.134) \\
+\;test year 2021 & 2374 & 0.505 ($+$0.032) & 0.328 ($+$0.074) & 0.142 ($+$0.133) \\
+\;test year 2022 & 2004 & 0.506 ($+$0.027) & 0.349 ($+$0.075) & 0.146 ($+$0.143) \\
+\;test year 2023 & 2320 & 0.518 ($+$0.029) & 0.348 ($+$0.089) & 0.150 ($+$0.149) \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize $^{a}$VIL 16, 74, and 133 on SEVIR. $^{b}$Third row of Table~\ref{M-tab:recipe} (training years only, augmentation, 16 epochs, no weight averaging), development-time evaluation. $^{c}$The U-Net of Tables~\ref{M-tab:main_sevir}--\ref{M-tab:common} (plain recipe) and two further seeds of it. Every leave-one-year-out gain is significant (95\% paired day-block bootstrap). In each fold, two of the other years are training years, and every fifth of the days with data of the third (2023, or 2022 when 2023 is tested) forms the validation set; the network, the quantile maps, and the thresholds are refitted without access to the test year.}
+\end{table}

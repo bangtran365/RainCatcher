@@ -1,0 +1,31 @@
+\begin{table}[!t]
+\centering
+\caption{Compared Methods, Trainable Parameters, and Inference Time per Window (All Twelve Lead Times) on Nha Be / SEVIR}
+\label{tab:methods}
+\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Method & Type & Param. (M) & Time \\
+\midrule
+\multicolumn{4}{l}{\textit{Extrapolation and stochastic methods (pysteps, one CPU core)}} \\
+Persistence & last frame held & -- & -- \\
+Extrapolation (LK) \cite{lucas1981,pulkkinen2019pysteps} & optical flow & -- & 2 / 2\,s \\
+S-PROG \cite{seed2003} & cascade, AR(2) & -- & 3 / 5\,s \\
+ANVIL \cite{pulkkinen2020anvil} & VIL-type growth/decay & -- & 3 / 5\,s \\
+LINDA \cite{pulkkinen2021linda} & cell-based convolution & -- & 746 / 877\,s \\
+STEPS \cite{bowler2006steps} & 20 stochastic members & -- & 69 / 134\,s \\
+\multicolumn{4}{l}{\textit{Network baselines (plain recipe, GPU)}} \\
+ConvLSTM \cite{shi2015convlstm} & recurrent & 1.7 & 14 / 19\,ms \\
+PredRNN \cite{wang2017predrnn} & recurrent & 2.5 & 54 / 43\,ms \\
+SimVP \cite{gao2022simvp} & convolutional & 14.4 & 20 / 26\,ms \\
+RainNet \cite{ayzel2020rainnet} & U-Net & 31.4 & 7 / 9\,ms \\
+SmaAt-UNet \cite{trebing2021smaat} & attention U-Net & 7.3 & 9 / 11\,ms \\
+exPreCast \cite{song2026exprecast} & transformer & 32.0 & 13 / 16\,ms \\
+U-Net \cite{ronneberger2015unet} & U-Net (default backbone) & 19.6 & 9 / 16\,ms \\
+\multicolumn{4}{l}{\textit{Proposed (GPU)}} \\
+RainCatcher, one pass & dual-head U-Net & 19.6 & 12 / 16\,ms \\
+RainCatcher, 8-pass TTA & + calibration, composite & 19.6 & 102 / 115\,ms \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Networks: one RTX 4090, batch of 16 windows, mixed precision (bfloat16). The pysteps methods: wall-clock time of one window on one CPU core. exPreCast has the same network under both of its training recipes.}
+\end{table}

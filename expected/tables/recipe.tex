@@ -1,0 +1,33 @@
+\begin{table}[!t]
+\centering
+\caption{Training-Recipe Ablation on Nha Be: Regression Output Before and After Quantile Mapping (QM). CSI$_{20}$, CSI$_{30}$, and MAE at $+$60 min; CSI$_{40}$ at $+$30 min}
+\label{tab:recipe}
+\scriptsize\setlength{\tabcolsep}{3.4pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Raw output} & \multicolumn{2}{c}{After QM$^{d}$} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+Training variant & CSI$_{20}$ & CSI$_{30}$ & CSI$_{40}$ & MAE & CSI$_{30}$ & CSI$_{40}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Cumulative changes to the plain U-Net}} \\
+\;plain recipe (8 epochs, 2020--21) & 0.488 & 0.259 & 0.055 & 2.85 & 0.310 & 0.206 \\
+\;+ dihedral augmentation & 0.491 & 0.250 & 0.101 & 2.87 & 0.319 & 0.214 \\
+\;+ epochs: 8 $\to$ 16 & 0.498 & 0.261 & 0.101 & 2.93 & 0.322 & 0.218 \\
+\;+ non-validation days of 2022 & 0.504 & 0.282 & 0.128 & 2.75 & 0.334 & 0.231 \\
+\;+ weight averaging (EMA) & 0.505 & 0.284 & 0.129 & 2.73 & 0.336 & 0.236 \\
+\;+ exceedance head & 0.507 & 0.286 & 0.130 & 2.72 & 0.338 & 0.238 \\
+\;+ epochs: 16 $\to$ 32 \textit{(RainCatcher)} & 0.508 & 0.295 & 0.139 & 2.69 & 0.343 & 0.244 \\
+\;+ epochs: 32 $\to$ 64 & 0.510 & 0.296 & 0.142 & 2.70 & 0.345 & 0.245 \\
+\multicolumn{7}{l}{\textit{Alternatives not adopted (relative to the row they modify)}} \\
+\;six input frames$^{a}$ & 0.490 & 0.282 & 0.158 & 2.88 & 0.313 & 0.221 \\
+\;intensity weight $1+16y$$^{a}$ & 0.471 & 0.276 & 0.121 & 3.66 & 0.312 & 0.237 \\
+\;soft-CSI loss$^{a}$ & 0.489 & 0.291 & 0.148 & 2.87 & 0.310 & 0.213 \\
+\;wider U-Net (44\,M parameters)$^{b}$ & 0.488 & 0.260 & 0.112 & 2.99 & 0.314 & 0.213 \\
+\;time-of-day and season inputs$^{c}$ & 0.504 & 0.275 & 0.128 & 2.73 & 0.335 & 0.233 \\
+\;multi-scale pooled loss$^{c}$ & 0.505 & 0.283 & 0.130 & 2.73 & 0.335 & 0.236 \\
+\;advected frames as inputs$^{c}$ & 0.500 & 0.272 & 0.121 & 2.77 & 0.329 & 0.230 \\
+\;Lagrangian residual output$^{c}$ & 0.483 & 0.250 & 0.127 & 2.88 & 0.304 & 0.203 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize $^{a}$Modifies the plain recipe. $^{b}$Modifies the augmentation row. $^{c}$Modifies the weight-averaging row. $^{d}$From the development-time evaluation runs; from the weight-averaging row downward and in the rows marked $c$, with test-time augmentation. The first row reads 0.310 here and 0.307 in Table~\ref{tab:ladder}, which was recomputed with the final calibration code. Each row is a single run (seed spreads in Section~\ref{S-sup:ablation}).}
+\end{table}

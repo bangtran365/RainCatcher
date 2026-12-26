@@ -1,0 +1,26 @@
+\begin{table}[!t]
+\centering
+\caption{Datasets and Evaluation Protocol. Every Window Has Four Input Frames and Twelve Target Frames at 10-min Steps}
+\label{tab:data}
+\scriptsize\setlength{\tabcolsep}{2.0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Nha Be & SEVIR & TAASRAD19 \\
+\midrule
+Region & Southern Vietnam & Contiguous U.S. & Italian Alps \\
+Product & single radar, dBZ & mosaic, VIL & single radar, dBZ \\
+Grid; pixel size & $330^2$; 0.9 km & $384^2$; 1 km & $240^2$; 1 km \\
+Scored pixels & 73\% & 100\%$^{d}$ & 77\% \\
+Training years & 2020--2021$^{a}$ & 2017$^{a}$ & 2010--2017$^{a}$ \\
+Validation year$^{b}$ & 2022 & 2018 & 2018 \\
+Test year & 2023 & 2019 & 2019 \\
+Training windows$^{a}$ & 15\,478 / 21\,182 & 12\,382 / 30\,932 & 21\,382 / 24\,876 \\
+Validation windows (days) & 1625 (37) & 1802 (63) & 1694 (43) \\
+Test windows (days) & 2320 (213) & 4106 (285) & 2135 (212) \\
+Event thresholds $\tau_k$ & 20, 30, 40 dBZ & VIL 16, 74, 133, 181 & 20, 30, 40 dBZ \\
+Base rates$^{c}$ (\%) & 11 / 4.2 / 0.94 & 22 / 10 / 2.2 / 0.37 & 1.9 / 0.32 / 0.049 \\
+Floor before scoring & $<$10 dBZ $\to$ 0 & none & $<$10 dBZ $\to$ 0 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize $^{a}$Plain recipe / full recipe, which additionally trains on the days of the validation year that are outside the validation set. $^{b}$Every fifth of the days of this year that have data forms the validation set, used for model selection and calibration. $^{c}$Fraction of scored pixels at or above each threshold at $+$60 min in the test year. $^{d}$No static mask; pixels that the files mark as missing (2.6\% of the target pixels of the test year) are not scored.}
+\end{table}

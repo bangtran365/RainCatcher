@@ -1,0 +1,14 @@
+# Versions with which this package was tested (Linux, NVIDIA RTX 4090, driver 595, CUDA 13.0).
+# Python 3.13.5. Older versions of these libraries are likely to work, but were not tested.
+torch==2.14.1              # GPU build (CUDA); bfloat16 autocast and torch.compile are used
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+h5py==3.12.1               # reads the Nha Be radar files and the raw SEVIR/TAASRAD19 archives
+pyarrow==26.0.0            # parquet files (frame indices, gauge table, gauge pairs)
+einops==0.8.2              # exPreCast
+opencv-python-headless==5.0.0.93   # Farneback optical flow (only the "advected inputs" ablation of Table X)
+pysteps==1.21.5            # persistence, LK, S-PROG, ANVIL, STEPS, LINDA
+scikit-image==0.25.0       # used by pysteps for LINDA
+tabulate==0.9.0            # pandas.to_markdown in the two ablation summaries (scripts/nhabe_ablation/summarize_*.py)
+pillow==11.1.0             # only scripts/prepare_data.py (TAASRAD19 mask)
