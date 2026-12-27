@@ -1,7 +1,7 @@
 # Data
 
 The code reads three datasets from one data folder, which is **not** part of this repository. This page describes where
-the folder goes, how the two public datasets are prepared, and what every file contains.
+the folder goes, how the two public datasets are downloaded and prepared, and what every file contains.
 
 | Dataset | Region | Product | Frames used | Source |
 |:--|:--|:--|:--|:--|
@@ -18,8 +18,9 @@ The code looks for a folder named `RainCatcher_data` next to the repository:
         RainCatcher_data/     nhabe/  sevir/  taasrad19/
 
 If the data are somewhere else, set the environment variable `RAINCATCHER_DATA` to the path of the data folder, for
-example `export RAINCATCHER_DATA=/scratch/RainCatcher_data`. Apart from `scripts/prepare_data.py`, which writes the
-SEVIR and TAASRAD19 arrays, the code only reads from the data folder.
+example `export RAINCATCHER_DATA=/scratch/RainCatcher_data`. Apart from `scripts/download_data.py` and
+`scripts/prepare_data.py`, which download the SEVIR and TAASRAD19 archives and write their arrays, the code only reads
+from the data folder.
 
     RainCatcher_data/
         nhabe/
@@ -29,39 +30,47 @@ SEVIR and TAASRAD19 arrays, the code only reads from the data folder.
             echo_freq_2023_10.npy
             rain_gauge/gauges_all_stations.parquet
         sevir/
-            raw/                                      the downloaded archive (needed only for the conversion)
-            sevir_vil10.npy                           71 GB
+            raw/                                      the downloaded archive, 147 GB (conversion only)
+            sevir_vil10.npy                           75 GB
             sevir_index.parquet
             sevir_missing255.npz                      151 MB
         taasrad19/
-            raw/                                      the downloaded archive (needed only for the conversion)
-            taasrad_dbz10.npy                         9.8 GB
+            raw/                                      the archive and its unpacked files, 69 GB (conversion only)
+            taasrad_dbz10.npy                         10.4 GB
             taasrad_index.parquet
             taasrad_mask.npy
 
+## Downloading the two public datasets
+
+`scripts/download_data.py` downloads the files of SEVIR and TAASRAD19 from their archives into the data folder
+(`sevir`, `taasrad`, or `all`). It needs no other download program.
+
+- **Interruptions.** Run the same command again: the download continues where it stopped.
+- **Speed.** A file of 1 GB or more is downloaded in 8 parts at the same time, which are joined afterwards, because
+  Zenodo sent only 1 to 2 MB/s per connection when the script was written. On 27 December 2026, on the connection
+  of the workstation used for the paper, the TAASRAD19 archive took 36 min, and the SEVIR files arrived at about
+  60 MB/s.
+- **Checks.** Every downloaded file is compared with the size and the SHA-256 checksum of the copy that the paper
+  used. A file that differs is renamed to `<name>.bad`, and the script stops. `--check` also verifies the files that
+  are already complete. On 27 December 2026, both archives still offered exactly the files of the paper; should an
+  archive change, `--force` keeps the new file.
+- **Space.** 147 GB for SEVIR, plus up to 17 GB while a file is joined from its parts, and 69 GB for TAASRAD19 (the
+  archive and its unpacked files). The script stops before it downloads anything if the drive has less.
+- **Other download programs.** `--dry-run` lists the files and what is missing, and `--urls` prints their addresses:
+
+      python scripts/download_data.py sevir --urls | wget -c -i - -P $RAINCATCHER_DATA/sevir/raw
+      python scripts/download_data.py taasrad --urls | wget -c -i - -P $RAINCATCHER_DATA/taasrad19/raw
+      python scripts/download_data.py all --check      # verifies the files and unpacks the TAASRAD19 archive
+
 ## SEVIR
 
-Only the VIL images are used. Download the catalogue and the 14 VIL files of 2017–2019 (147 GB) from the public
-archive of SEVIR into `sevir/raw/`:
+Only the VIL images are used: the catalogue and the 14 VIL files of 2017–2019 (147 GB) of the public archive of SEVIR,
+`https://sevir.s3.us-west-2.amazonaws.com`. From the repository root:
 
-    mkdir -p $RAINCATCHER_DATA/sevir/raw && cd $RAINCATCHER_DATA/sevir/raw
-    B=https://sevir.s3.us-west-2.amazonaws.com
-    wget -c $B/CATALOG.csv
-    for f in 2017/SEVIR_VIL_RANDOMEVENTS_2017_0501_0831 2017/SEVIR_VIL_RANDOMEVENTS_2017_0901_1231 \
-             2017/SEVIR_VIL_STORMEVENTS_2017_0101_0630  2017/SEVIR_VIL_STORMEVENTS_2017_0701_1231 \
-             2018/SEVIR_VIL_RANDOMEVENTS_2018_0101_0430 2018/SEVIR_VIL_RANDOMEVENTS_2018_0501_0831 \
-             2018/SEVIR_VIL_RANDOMEVENTS_2018_0901_1231 2018/SEVIR_VIL_STORMEVENTS_2018_0101_0630 \
-             2018/SEVIR_VIL_STORMEVENTS_2018_0701_1231  2019/SEVIR_VIL_RANDOMEVENTS_2019_0101_0430 \
-             2019/SEVIR_VIL_RANDOMEVENTS_2019_0501_0831 2019/SEVIR_VIL_RANDOMEVENTS_2019_0901_1231 \
-             2019/SEVIR_VIL_STORMEVENTS_2019_0101_0630  2019/SEVIR_VIL_STORMEVENTS_2019_0701_1231; do
-        wget -c $B/data/vil/$f.h5
-    done
-
-Then, from the repository root:
-
+    python scripts/download_data.py sevir      # to sevir/raw/
     python scripts/prepare_data.py sevir
 
-This writes three files to `sevir/`:
+The second command writes three files to `sevir/`:
 
 - `sevir_vil10.npy`: uint8, 509,825 × 384 × 384. Encoded VIL 0–254 as distributed, with the missing-data value 255
   set to 0. It holds every second frame of each event (10-min steps), 25 frames per event, for all 20,393 events of
@@ -86,20 +95,17 @@ variable `SEVIR_MISSING=off`, missing pixels are scored as zeros.
 
 ## TAASRAD19
 
-Download `hdf_metadata.csv`, `mask.png`, and `hdf_archives.zip` (34 GB) of
-[Zenodo record 3591404](https://zenodo.org/records/3591404) into `taasrad19/raw/`, and unpack the archive into
-`taasrad19/raw/hdf_archives_raw/`, so that the 1,400 daily files are in
-`taasrad19/raw/hdf_archives_raw/hdf_archives/*.hdf5`:
+From the repository root:
 
-    mkdir -p $RAINCATCHER_DATA/taasrad19/raw && cd $RAINCATCHER_DATA/taasrad19/raw
-    for f in hdf_metadata.csv mask.png hdf_archives.zip; do wget -c "https://zenodo.org/records/3591404/files/$f?download=1" -O $f; done
-    unzip hdf_archives.zip -d hdf_archives_raw
-
-Then, from the repository root:
-
+    python scripts/download_data.py taasrad
     python scripts/prepare_data.py taasrad
 
-This writes three files to `taasrad19/`:
+The first command downloads `hdf_metadata.csv`, `mask.png`, and `hdf_archives.zip` (34 GB) of
+[Zenodo record 3591404](https://zenodo.org/records/3591404) into `taasrad19/raw/` and unpacks the archive to
+`taasrad19/raw/hdf_archives_raw/` (another 34 GB), so that its 1,399 daily files are in
+`taasrad19/raw/hdf_archives_raw/hdf_archives/*.hdf5`. The archive also holds `all_data.hdf5`, which is not used.
+
+The second command writes three files to `taasrad19/`:
 
 - `taasrad_dbz10.npy`: uint8, 181,360 × 240 × 240. Each frame is the 2 × 2 block mean in linear Z (1 km pixels) of
   every second frame (10-min steps) of the 1,732 rain sequences of 2010–2019, stored as round(dBZ · 255/65). The code

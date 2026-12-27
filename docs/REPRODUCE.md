@@ -16,8 +16,9 @@ executed are listed below with the arguments that each run recorded.
     python scripts/get_exprecast.py      # only for the exPreCast runs: writes raincatcher/exprecast.py (see the main page)
 
 The data folder `RainCatcher_data` is expected next to the repository, or at the path given by the environment
-variable `RAINCATCHER_DATA` ([DATA.md](DATA.md)). All outputs go to `results/` (created on first use) and
-`analysis/out/`; the tables go to `tables/`. Git ignores these folders.
+variable `RAINCATCHER_DATA`. `scripts/download_data.py` and `scripts/prepare_data.py` download and convert the two
+public datasets ([DATA.md](DATA.md)). All outputs go to `results/` (created on first use) and `analysis/out/`; the
+tables go to `tables/`. Git ignores these folders.
 
 Hardware used: one NVIDIA RTX 4090 (24 GB), 64 CPU cores, 440 GB RAM. The training scripts hold all training frames
 in RAM (Nha Be about 15 GB, TAASRAD19 about 9 GB, SEVIR about 45 GB), so the SEVIR runs need roughly 64 GB of RAM.
@@ -365,6 +366,9 @@ changes only:
   `scripts/nhabe_ablation/train_recipe.py` were reworded in the same way; two docstrings there name the recipe
   ablation by its new number. Two comments in `scripts/get_exprecast.py` described the schedule of the exPreCast loss
   the wrong way round and were corrected. No statement of the code that trains or scores a network was changed.
+- **Download script (27 December 2026).** `scripts/download_data.py` was written for this repository. In the project,
+  the archives of SEVIR and TAASRAD19 had been downloaded with shell commands. The script fetches the same files and
+  compares each with the copy that the paper used.
 
 Not included, because the tables do not depend on them: the figure scripts, the case-study forecasts of the figures,
 and the exploratory runs of the project that the paper does not report.
@@ -451,5 +455,25 @@ was taken out and the files were renamed; the scripts are named here by their pr
    paper only in comments (its header, the docstring of the loss, and two lines that name
    `raincatcher/backbones.py`); token by token, the code is identical.
 
-Not repeated for this repository: the scoring on SEVIR, the pysteps methods, `scripts/prepare_data.py`, the analyses
-of step 6, `analysis/make_stats.py` (it needs the score files of all runs), and the full retraining.
+**Update of 27 December 2026** (download and conversion of the two public datasets):
+
+1. *Conversion.* `scripts/prepare_data.py sevir` and `scripts/prepare_data.py taasrad` were run in a fresh clone of
+   this repository on the archive files that the paper used. The six files that they write (`sevir_vil10.npy`,
+   `sevir_index.parquet`, `sevir_missing255.npz`, `taasrad_dbz10.npy`, `taasrad_index.parquet`, and
+   `taasrad_mask.npy`) equal those of the paper byte for byte. The conversions took 18 min and 10 min.
+2. *Archives.* The 18 archive files that the paper used (15 of SEVIR, 3 of TAASRAD19) have the sizes and the checksums
+   that the two servers announced on that day: the ETags of the SEVIR archive, computed from the local files in parts
+   of 8 MiB as Amazon S3 does, and the MD5 values of Zenodo. `scripts/download_data.py` holds the sizes and the
+   SHA-256 values of these files.
+3. *Download script, local tests.* `scripts/download_data.py` passed 47 checks: 9 of the division of a file into
+   parts, and 38 against a local server that dropped connections, returned errors, ignored byte ranges, or offered a
+   file of another size. They cover downloads in one part and in several parts, continuing after an interruption, the
+   size and checksum checks, `--force`, `--check`, `--dry-run`, `--urls`, the free-space check, and unpacking.
+4. *Download script, the two archives.* TAASRAD19 was downloaded completely (34 GB in 36 min, without an
+   interruption) and unpacked. The three downloaded files and the 1,400 unpacked files equal the copies of the paper,
+   and `scripts/prepare_data.py taasrad` wrote from them the same three files as in check 1. Of SEVIR, three files
+   (5.3 GB) were downloaded through several interruptions (Ctrl-C and a kill) and equal the copies of the paper;
+   `--check` then confirmed the 15 files of the paper. The complete SEVIR download (147 GB) was not repeated.
+
+Not repeated for this repository: the scoring on SEVIR, the pysteps methods, the analyses of step 6,
+`analysis/make_stats.py` (it needs the score files of all runs), and the full retraining.

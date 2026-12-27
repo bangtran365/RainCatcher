@@ -606,6 +606,7 @@ All fourteen tables of the paper are in [docs/RESULTS.md](docs/RESULTS.md).
 | [`scripts/train.py`](scripts/train.py) | Trains one network on any dataset: full recipe (`--cls`), plain recipe (`--plain`), or the recipe of the exPreCast authors (`--native`) |
 | [`scripts/score.py`](scripts/score.py) | Calibrates on the validation set, decodes, and scores on the test set (`--tta`, `--calib`, `--cls`) |
 | [`scripts/score_pysteps.py`](scripts/score_pysteps.py) | Runs and scores the six pysteps methods |
+| [`scripts/download_data.py`](scripts/download_data.py) | Downloads the SEVIR and TAASRAD19 archives into the data folder and checks the files |
 | [`scripts/prepare_data.py`](scripts/prepare_data.py) | Converts the SEVIR and TAASRAD19 archives to the arrays that the code reads |
 | [`scripts/get_exprecast.py`](scripts/get_exprecast.py) | Writes the exPreCast baseline from its official repository (see below) |
 | [`scripts/nhabe_ablation/`](scripts/nhabe_ablation) | Nha Be only: the scripts of the recipe ablation (Table X), which also trained the Nha Be networks of Table III |
@@ -632,13 +633,13 @@ accumulation). The training scripts hold all training frames in memory: about 9 
 
 ### Data
 
-| Dataset | Source | Prepared by |
+| Dataset | Source | Downloaded and prepared by |
 |:--|:--|:--|
-| SEVIR (VIL) | Veillette *et al.*, NeurIPS 2020; public archive | `python scripts/prepare_data.py sevir` (a 71 GB array) |
-| TAASRAD19 | Franch *et al.*, *Scientific Data* 2020; Zenodo record 3591404 | `python scripts/prepare_data.py taasrad` (a 9.8 GB array) |
+| SEVIR (VIL) | Veillette *et al.*, NeurIPS 2020; public archive | `python scripts/download_data.py sevir` (147 GB), then `python scripts/prepare_data.py sevir` (a 75 GB array) |
+| TAASRAD19 | Franch *et al.*, *Scientific Data* 2020; Zenodo record 3591404 | `python scripts/download_data.py taasrad` (34 GB), then `python scripts/prepare_data.py taasrad` (a 10.4 GB array) |
 | Nha Be | Radar and rain-gauge archive of the Nha Be radar, Ho Chi Minh City | not distributed with this repository |
 
-[docs/DATA.md](docs/DATA.md) describes where the downloaded archives go and what every prepared file contains.
+[docs/DATA.md](docs/DATA.md) describes the download, where the archives go, and what every prepared file contains.
 
 ### Train and score RainCatcher
 
